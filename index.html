@@ -398,7 +398,7 @@ async function handleRealPrint(){
               if(isDarkBackground){
                 shouldBeBlack = gray > 140; // pehle 150 tha, ab zyada sharp
               }else{
-                shouldBeBlack = gray < 130; // threshold kam kiya kala print ke liye
+                shouldBeBlack = gray < 160; // threshold kam kiya kala print ke liye
               }
               if(shouldBeBlack) byte|=(0x80>>b);
             }
@@ -427,9 +427,10 @@ async function handleRealPrint(){
 
    let t = '';
 
-t += '\x1B\x40';        // RESET
-t += '\x1B\x45\x00';   // BOLD ON
-t += '\x1B\x61\x01';   // CENTER
+t += '\x1B\x40';
+t += '\x1B\x45\x01';
+t += '\x1B\x47\x01';
+t += '\x1B\x61\x01';
 
 t += 'UPHAR SINGHAR & GIFTS\n';
 t += 'Bhagwati Cinema Road\n';
@@ -542,14 +543,14 @@ t += 'Thank You Visit Again!\n';
         let logoBytes=await getLogoBytes(savedLogo);
         if(logoBytes){
           await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-          for(let i=0;i<logoBytes.length;i+=120){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+120)); await new Promise(r=>setTimeout(r,30)); }
+          for(let i=0;i<logoBytes.length;i+=100){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+100)); await new Promise(r=>setTimeout(r,60)); }
         }
       }
               let enc=new TextEncoder();
 // DARK PRINT - Bold + Double Strike
-t = '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
+
 let data=enc.encode(t);
-        for(let i=0;i<data.length;i+=100){ await btCharacteristic.writeValueWithoutResponse(data.slice(i,i+100)); await new Promise(r=>setTimeout(r,10)); }
+        for(let i=0;i<data.length;i+=60){ await btCharacteristic.writeValueWithoutResponse(data.slice(i,i+60)); await new Promise(r=>setTimeout(r,40)); }
         
         let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
         // Fix: pn add kiya + amount ko integer rakha - payment fail nahi hoga
@@ -610,7 +611,7 @@ let data=enc.encode(t);
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x04,0x00,0x31,0x41,0x32,0x00]));
       await new Promise(r=>setTimeout(r,50));
       // Size 4 = chota par ekdum dark clear
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x04]));
+      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x06]));
       await new Promise(r=>setTimeout(r,50));
       // Error L = halka, fast scan
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x45,0x30]));
