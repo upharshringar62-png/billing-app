@@ -428,6 +428,8 @@ async function handleRealPrint(){
    let t = '';
 
 t += '\x1B\x40';
+t += '\x1B\x37\x0F\x50\x32'; // HEAT / DENSITY HIGH - printer ko garam karo
+t += '\x1D\x21\x11'; // FONT DOUBLE SIZE - patla font mota ho jayega
 t += '\x1B\x45\x01';
 t += '\x1B\x47\x01';
 t += '\x1B\x61\x01';
