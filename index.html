@@ -349,338 +349,126 @@ document.getElementById('billNoInput')?.addEventListener('change', function(){
   const display = document.getElementById('billNoDisplay');
   if(display) display.innerText = n;
 });
-
 async function handleRealPrint(){
-  let billNo = parseInt(localStorage.getItem('lastBillNo') || savedBillNo || 1, 10);
-  if(!Number.isFinite(billNo) || billNo < 1) billNo = 1;
-  try {
-    const existingSales = JSON.parse(localStorage.getItem('sales') || '[]');
-    const used = new Set(Array.isArray(existingSales) ? existingSales.map(x=>Number(x.billNo)||0) : []);
-    while(used.has(billNo)) billNo++;
-  } catch(e) {}
+  let billNo = parseInt(localStorage.getItem('lastBillNo') || 1, 10);
   let custName = document.getElementById('custName')?.value || '';
   let custMobile = document.getElementById('custMobile')?.value || '';
-  let now = new Date(); 
+  let now = new Date();
   let dateStr = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
   let totalItems=0,totalQty=0,subtotal=0;
   Object.keys(cart).forEach(id=>{ let p=products.find(x=>x.id==id); if(p){ totalItems++; totalQty+=cart[id]; subtotal+=p.price*cart[id]; } });
+
+  // 1. CANVAS BANAO - 384px = 58mm printer ka pura size
+  let canvas = document.createElement('canvas');
+  canvas.width = 384;
+  let ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0,0,384,2000);
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  let y = 10;
+
+  // 2. LOGO
   let savedLogo = localStorage.getItem('shopLogo') || '';
-  async function getLogoBytes(base64){
-    return new Promise(res=>{
-      let img=new Image();
-      img.onload=()=>{
-        let canvas=document.createElement('canvas');
-        let w=280; // pehle 250 tha - ab 380 HD
-        let h=Math.round((img.height/img.width)*w);
-        if(h>380) { h=380; w=Math.round((img.width/img.height)*h); }
-        canvas.width=w; canvas.height=h;
-        let ctx=canvas.getContext('2d');
-        ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,w,h);
-        ctx.drawImage(img,0,0,w,h);
-        let data=ctx.getImageData(0,0,w,h).data;
-
-        let totalGray=0;
-        for(let i=0;i<data.length;i+=4){ totalGray += (0.299*data[i]+0.587*data[i+1]+0.114*data[i+2]); }
-        let avgGray = totalGray / (w*h);
-        let isDarkBackground = avgGray < 100;
-
-        let bytes=[]; let xBytes=Math.ceil(w/8);
-        let xL=xBytes & 0xFF, xH=(xBytes>>8)&0xFF, yL=h & 0xFF, yH=(h>>8)&0xFF;
-        bytes.push(...[0x1D,0x76,0x30,0, xL, xH, yL, yH]);
-        for(let y=0;y<h;y++){
-          for(let xb=0; xb<xBytes; xb++){
-            let byte=0;
-            for(let b=0;b<8;b++){
-              let x=xb*8+b; if(x>=w) continue;
-              let idx=(y*w+x)*4;
-              let gray=0.299*data[idx]+0.587*data[idx+1]+0.114*data[idx+2];
-              let shouldBeBlack;
-              if(isDarkBackground){
-                shouldBeBlack = gray > 140; // pehle 150 tha, ab zyada sharp
-              }else{
-                shouldBeBlack = gray < 160; // threshold kam kiya kala print ke liye
-              }
-              if(shouldBeBlack) byte|=(0x80>>b);
-            }
-            bytes.push(byte);
-          }
-        }
-        res(new Uint8Array(bytes));
-      };
-      img.onerror=()=>res(null); img.src=base64;
-    });
-  }
-  // ==== FIXED HD BILL DESIGN FOR 58MM (32 CHARS) - UPHAR ====
-  function centerLine(txt){
-    txt = txt.toString();
-    let pad = Math.max(0, Math.floor((32 - txt.length)/2));
-    return ' '.repeat(pad) + txt + '\n';
-  }
-  function line(ch='-'){ return ch.repeat(32)+'\n'; }
-  function boldLine(txt){ return '\x1B\x45\x01' + centerLine(txt) + '\x1B\x45\x00'; } // ESC E bold on
-  function leftRight(left,right){
-    left=left.toString(); right=right.toString();
-    let spaces = 32 - left.length - right.length;
-    if(spaces<1) spaces=1;
-    return left + ' '.repeat(spaces) + right + '\n';
+  if(savedLogo){
+    let img = await new Promise(res=>{ let im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=savedLogo; });
+    if(img){ let w=200; let h=Math.round((img.height/img.width)*w); ctx.drawImage(img,(384-w)/2,y,w,h); y+=h+10; }
   }
 
-   let t = '';
+  // 3. SHOP NAME - Mota font, OK Bill jaisa
+  ctx.font = '900 30px Arial';
+  ctx.fillText('UPHAR SINGHAR & GIFTS', 192, y+30); y+=40;
+  ctx.font = '700 20px Arial';
+  ctx.fillText('Bhagwati Cinema Road', 192, y+20); y+=28;
+  ctx.fillText('Narkatiaganj - 845455', 192, y+20); y+=28;
+  ctx.fillText('Mob: +91 7256050678', 192, y+20); y+=35;
 
-t += '\x1B\x40';
-t += '\x1B\x45\x01';
-t += '\x1B\x47\x01';
-t += '\x1B\x61\x01';
+  // 4. BILL DETAIL
+  ctx.textAlign = 'left';
+  ctx.font = '700 21px Arial';
+  ctx.fillText('Bill No: '+billNo, 10, y+20); y+=28;
+  ctx.fillText(dateStr, 10, y+20); y+=28;
+  if(custName){ ctx.fillText('Customer: '+custName, 10, y+20); y+=28; }
+  if(custMobile){ ctx.fillText('Mobile: '+custMobile, 10, y+20); y+=28; }
+  ctx.fillText('Payment: '+selectedPaymentMode, 10, y+20); y+=35;
+  ctx.fillRect(10,y,364,2); y+=25;
 
-t += 'UPHAR SINGHAR & GIFTS\n';
-t += 'Bhagwati Cinema Road\n';
-t += 'Narkatiaganj - 845455\n';
-t += 'Mob: +91 7256050678\n';
+  // 5. ITEMS
+  ctx.fillText('ITEM', 10, y+20);
+  ctx.fillText('QTY', 210, y+20);
+  ctx.fillText('RATE', 260, y+20);
+  ctx.fillText('AMT', 325, y+20); y+=30;
+  ctx.fillRect(10,y,364,2); y+=25;
+  let sr=1;
+  Object.keys(cart).forEach(id=>{
+    let p=products.find(x=>String(x.id)===String(id)); if(!p) return;
+    let qty=Number(cart[id]||0); let rate=Number(p.price||0); let amt=rate*qty;
+    ctx.font = '700 21px Arial';
+    ctx.fillText(sr+'. '+String(p.name||'').substring(0,18), 10, y+20);
+    ctx.fillText(String(qty), 215, y+20);
+    ctx.fillText(String(rate), 265, y+20);
+    ctx.fillText(String(amt), 325, y+20); y+=30; sr++;
+  });
+  ctx.fillRect(10,y,364,2); y+=30;
+  ctx.fillText('TOTAL ITEMS: '+totalItems, 10, y+20);
+  ctx.fillText('QTY: '+totalQty, 250, y+20); y+=30;
+  ctx.fillText('Subtotal: Rs. '+subtotal.toFixed(0), 10, y+20); y+=40;
 
-t += '\x1B\x61\x00';   // LEFT
+  // 6. GRAND TOTAL
+  ctx.textAlign='center';
+  ctx.font='900 28px Arial';
+  ctx.fillText('GRAND TOTAL', 192, y+28); y+=35;
+  ctx.fillText('Rs. '+subtotal.toFixed(0), 192, y+28); y+=45;
+  ctx.font='700 21px Arial';
+  ctx.fillText('Thank You Visit Again!', 192, y+20); y+=35;
 
-t += line('-');
+  // 7. QR - Canvas pe hi banao
+  let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
+  let upiString = 'upi://pay?pa='+upiId+'&pn=UPHAR SINGHAR&am='+Math.round(subtotal)+'&cu=INR';
+  let tmp=document.createElement('div'); document.body.appendChild(tmp);
+  new QRCode(tmp,{text:upiString,width:180,height:180,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  await new Promise(r=>setTimeout(r,300));
+  let qrCanvas = tmp.querySelector('canvas');
+  if(qrCanvas){ ctx.drawImage(qrCanvas,(384-180)/2,y,180,180); y+=190; }
+  tmp.remove();
+  ctx.fillText('SCAN TO PAY', 192, y+20); y+=40;
 
-t += leftRight(
-  'Bill No: ' + billNo,
-  dateStr
-);
-
-if(custName){
-  t += 'Customer: ' + custName + '\n';
-}
-
-if(custMobile){
-  t += 'Mobile: ' + custMobile + '\n';
-}
-
-t += 'Payment: ' + selectedPaymentMode + '\n';
-
-t += line('-');
-
-// ================= ITEMS ================
-
-t +=
-  'ITEM'.padEnd(17, ' ') +
-  'QTY'.padStart(3, ' ') +
-  'RATE'.padStart(5, ' ') +
-  'AMT'.padStart(7, ' ') +
-  '\n';
-
-t += line('-');
-
-let sr = 1;
-
-Object.keys(cart).forEach(id => {
-
-  let p = products.find(x => String(x.id) === String(id));
-
-  if(!p) return;
-
-  let qty = Number(cart[id] || 0);
-  let rate = Number(p.price || 0);
-  let amount = rate * qty;
-
-  let name = String(p.name || '').trim();
-
-  let fullName = sr + '. ' + name;
-
-  // First 17 characters
-  let firstLine = fullName.substring(0, 17);
-
-  t +=
-    firstLine.padEnd(17, ' ') +
-    String(qty).padStart(3, ' ') +
-    rate.toFixed(0).padStart(5, ' ') +
-    amount.toFixed(0).padStart(7, ' ') +
-    '\n';
-
-  // Remaining name
-  if(fullName.length > 17){
-
-    let rest = fullName.substring(17);
-
-    while(rest.length > 0){
-
-      t += rest.substring(0, 17).padEnd(17, ' ') + '\n';
-
-      rest = rest.substring(17);
+  // 8. CANVAS KO PRINTER BYTES ME BADLO - Yahi asli kaam hai
+  let h = y+20;
+  let finalCanvas = document.createElement('canvas');
+  finalCanvas.width=384; finalCanvas.height=h;
+  finalCanvas.getContext('2d').drawImage(canvas,0,0);
+  let data = finalCanvas.getContext('2d').getImageData(0,0,384,h).data;
+  let xBytes = 48; // 384/8
+  let bytes = [];
+  bytes.push(0x1B,0x40); // RESET
+  bytes.push(0x1D,0x76,0x30,0, xBytes,0, h & 0xFF, (h>>8) & 0xFF);
+  for(let yy=0; yy<h; yy++){
+    for(let xb=0; xb<xBytes; xb++){
+      let byte=0;
+      for(let b=0;b<8;b++){
+        let x=xb*8+b; let idx=(yy*384+x)*4;
+        let gray=(data[idx]+data[idx+1]+data[idx+2])/3;
+        if(gray < 150) byte |= (0x80>>b); // 150 se neeche = kaala
+      }
+      bytes.push(byte);
     }
   }
+  bytes.push(0x1D,0x56,0x01); // CUT
 
-  sr++;
-});
-
-t += line('-');
-
-
-t += leftRight(
-  'TOTAL ITEMS: ' + totalItems,
-  'QTY: ' + totalQty
-);
-
-t += leftRight(
-  'Subtotal:',
-  'Rs. ' + subtotal.toFixed(0)
-);
-
-t += line('=');
-
-t += '\x1B\x45\x01';   // BOLD ON
-t += '\x1B\x61\x01';   // CENTER
-
-t += 'GRAND TOTAL\n';
-t += 'Rs. ' + subtotal.toFixed(0) + '\n';
-
-t += '\x1B\x45\x00';   // BOLD OFF
-
-t += '\n';
-t += 'Thank You Visit Again!\n';
+  // 9. SLOW BHEJO - Fast bhejoge to fir halka hoga
   if(btCharacteristic && btServer && btServer.connected){
-    try{
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40]));
-      if(savedLogo){
-        let logoBytes=await getLogoBytes(savedLogo);
-        if(logoBytes){
-          await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-          for(let i=0;i<logoBytes.length;i+=100){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+100)); await new Promise(r=>setTimeout(r,60)); }
-        }
-      }
-              let enc=new TextEncoder();
-// DARK PRINT - Bold + Double Strike
-
-let data=enc.encode(t);
-        for(let i=0;i<data.length;i+=60){ await btCharacteristic.writeValueWithoutResponse(data.slice(i,i+60)); await new Promise(r=>setTimeout(r,40)); }
-        
-        let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
-        // Fix: pn add kiya + amount ko integer rakha - payment fail nahi hoga
-        let upiAmount = Math.round(subtotal); // decimal hata diya
-        let upiString = 'upi://pay?pa='+upiId+'&pn=UPHAR SINGHAR&am='+upiAmount+'&cu=INR';
-
-        // --- FAST LOCAL QR (No internet, 0.2 sec me banega) ---
-        async function getQRasImage(text, size=180){
-          return new Promise(async (resolve)=>{
-            try{
-              let tempDiv = document.createElement('div');
-              tempDiv.style.display='none';
-              document.body.appendChild(tempDiv);
-              // QRCode.js local generation
-              let qr = new QRCode(tempDiv, {
-                text: text,
-                width: size,
-                height: size,
-                colorDark : "#000000",
-                colorLight : "#ffffff",
-                correctLevel : QRCode.CorrectLevel.L // Low = fastest & smallest
-              });
-              setTimeout(async ()=>{
-                let canvas = tempDiv.querySelector('canvas');
-                if(canvas){
-                  let base64 = canvas.toDataURL('image/png');
-                  let bytes = await getLogoBytes(base64);
-                  document.body.removeChild(tempDiv);
-                  resolve(bytes);
-                } else {
-                  // fallback img
-                  let img = tempDiv.querySelector('img');
-                  if(img){
-                    let c = document.createElement('canvas');
-                    c.width=size; c.height=size;
-                    c.getContext('2d').drawImage(img,0,0,size,size);
-                    let base64 = c.toDataURL();
-                    let bytes = await getLogoBytes(base64);
-                    document.body.removeChild(tempDiv);
-                    resolve(bytes);
-                  } else {
-                    document.body.removeChild(tempDiv);
-                    resolve(null);
-                  }
-                }
-              }, 200);
-            }catch(e){
-              console.log('QR error', e);
-              resolve(null);
-            }
-          });
-        }
-    // === DARK & CLEAR QR - Native Printer QR (Photo 2 jaisa kaala) ===
-    try{
-      let enc2 = new TextEncoder();
-      let qrData2 = upiString; // tumhara UPI string
-      // Model 2
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x04,0x00,0x31,0x41,0x32,0x00]));
+    let arr = new Uint8Array(bytes);
+    for(let i=0;i<arr.length;i+=100){
+      await btCharacteristic.writeValueWithoutResponse(arr.slice(i,i+100));
       await new Promise(r=>setTimeout(r,50));
-      // Size 4 = chota par ekdum dark clear
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x06]));
-      await new Promise(r=>setTimeout(r,50));
-      // Error L = halka, fast scan
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x45,0x30]));
-      await new Promise(r=>setTimeout(r,50));
-      // Store data
-      let qb = enc2.encode(qrData2);
-      let len = qb.length + 3;
-      let pL = len % 256; let pH = Math.floor(len/256);
-      let store = new Uint8Array([0x1D,0x28,0x6B,pL,pH,0x31,0x50,0x30, ...qb]);
-      for(let i=0;i<store.length;i+=120){
-        await btCharacteristic.writeValueWithoutResponse(store.slice(i,i+120));
-        await new Promise(r=>setTimeout(r,30));
-      }
-      await new Promise(r=>setTimeout(r,80));
-      // Center me print
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x51,0x30]));
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x00]));
-      await new Promise(r=>setTimeout(r,30));
-      // Wapas Bold ON - taaki neeche ka text halka na ho
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x45,0x01, 0x1B,0x47,0x01]));
-    }catch(qrE){ console.log('QR native fail', qrE); }
-
-        let foot=enc.encode("\nSCAN TO PAY\n\n\n");
-        await btCharacteristic.writeValueWithoutResponse(foot);
-
-       const sale = {
-         billNo: Number(billNo),
-         date: dateStr,
-         customer: custName || 'Customer',
-         mob: custMobile || '',
-         payment: selectedPaymentMode,
-         due: selectedPaymentMode === 'DUE' ? Number(subtotal.toFixed(2)) : 0,
-         paid: selectedPaymentMode === 'DUE' ? 0 : Number(subtotal.toFixed(2)),
-         total: Number(subtotal.toFixed(2)),
-         totalItems,
-         totalQty,
-         items: Object.keys(cart).map(id => {
-           const p = products.find(x => String(x.id) === String(id));
-           return p ? {
-             id:p.id, name:p.name, price:Number(p.price)||0, qty:Number(cart[id])||0,
-             amount:Number(((Number(p.price)||0) * (Number(cart[id])||0)).toFixed(2))
-           } : null;
-         }).filter(Boolean),
-         createdAt: Date.now()
-       };
-       let sales = JSON.parse(localStorage.getItem('sales') || '[]');
-       if(!Array.isArray(sales)) sales = [];
-       sales.unshift(sale);
-       localStorage.setItem('sales', JSON.stringify(sales));
-       window.sales = sales;
-if(window.renderSalesReport) window.renderSalesReport();
-if(window.refreshAllReports) window.refreshAllReports();
-if(window.firebaseSaveSale){
-         try { await window.firebaseSaveSale(sale); }
-         catch(firebaseErr){ console.error('Sale Firebase save error:', firebaseErr); }
-       }
-       let nextNo = Number(billNo) + 1;
-      localStorage.setItem('lastBillNo', nextNo);
-      if(document.getElementById('billNoInput')) document.getElementById('billNoInput').value = nextNo;
-      if(document.getElementById('billNoDisplay')) document.getElementById('billNoDisplay').innerText = nextNo;
-      closePreview();
-    }catch(e){ alert('Error: '+e.message); }
-    return;
+    }
+    alert('Print ho gaya!');
   } else {
-    alert('Bluetooth Printer Connect Nahi Hai! Settings me Connect karo');
-    return;
+    alert('Pehle printer connect karo!');
   }
-} 
+}
+
 function renderPreview(){
   const list = document.getElementById('previewList'); list.innerHTML = ''; let total = 0;
   Object.keys(cart).forEach(id=>{ let prod = products.find(p=>p.id===id); if(!prod) return; total += prod.price * cart[id]; const row = document.createElement('div'); row.className = 'flex items-center justify-between border-b py-2'; row.innerHTML = `<div class="flex-1"><div class="text-[13px] font-medium">${prod.name}</div><div class="text-[11px] text-gray-500">₹${prod.price} x ${cart[id]} = ₹${prod.price*cart[id]}</div></div><div class="flex items-center gap-1 bg-gray-100 rounded-full px-1 py-1"><button onclick="decQty('${id}')" class="w-7 h-7 bg-white rounded-full shadow font-bold">-</button><span class="w-6 text-center text-[12px] font-bold">${cart[id]}</span><button onclick="incQty('${id}')" class="w-7 h-7 bg-[#2e3ae8] text-white rounded-full font-bold">+</button></div>`; list.appendChild(row); });
