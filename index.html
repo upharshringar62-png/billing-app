@@ -145,7 +145,10 @@
     <div class="bg-white rounded-lg p-4 border"><label class="text-[11px] font-bold">Enter Business/Shop Tittle ✏️</label><textarea id="businessTitle" class="w-full border rounded-lg p-3 text-[13px] mt-2">UPHAR SINGHAR & GIFTS BHAGWATI CINEMA ROAD, NARKATIAGANJ, 845455 MOB. +917256050678</textarea></div>
     <div class="bg-white rounded-lg p-4 border grid grid-cols-2 gap-3"><div><label class="text-[11px] font-bold">Running Bill No ✏️</label><input id="billNoInput" class="w-full border rounded-lg p-2 text-[13px] mt-1" value="1"></div><div><label class="text-[11px] font-bold">Bill Prefix ✏️</label><input value="UPHAR-" class="w-full border rounded-lg p-2 text-[13px] mt-1"></div></div>
     <div class="bg-white rounded-lg p-4 border"><label class="text-[11px] font-bold">Enter KOT Prefix Name ✏️</label><input value="KITCHEN ORDER TICKET" class="w-full border rounded-lg p-2 text-[13px] mt-1"></div>
-    <div class="bg-white rounded-lg p-4 border"><label class="text-[11px] font-bold">Enter Bill Footer ✏️</label><textarea class="w-full border rounded-lg p-2 text-[13px] mt-1">Thank you visit again! - Uphar Singhar & Gifts</textarea></div>
+    <textarea id="billFooter" class="w-full border rounded-lg p-2 text-[13px] mt-1">Terms & Conditions:
+Sold Goods Not Returnable.
+Exchange Within 5 Days Only.
+Thank You Visit Again! - Uphar Singhar & Gifts</textarea>
     <div class="bg-white rounded-lg p-4 border"><label class="text-[11px] font-bold">Bluetooth Printer (Long Connect) ✏️</label><div class="flex items-center gap-2 mt-2"><span id="printerName" class="text-[12px] flex-1">PSF588 5C:57:9E:27:D4:4F</span><span id="printerStatus" class="text-[10px] px-2 py-1 rounded-full bg-red-100 text-red-600">Disconnected</span><button id="btConnectBtn" class="bg-[#2e3ae8] text-white px-4 py-1.5 rounded-full text-[11px] font-bold">Connect</button></div><div class="text-[10px] text-gray-500 mt-2">Keep-alive ping every 15 sec to prevent disconnect</div></div>
     <button onclick="switchTab('BILL')" class="w-full bg-[#2e3ae8] text-white h-12 rounded-full font-bold">Back to Billing</button>
   </div>
@@ -532,9 +535,14 @@ t += 'GRAND TOTAL\n';
 t += 'Rs. ' + subtotal.toFixed(0) + '\n';
 
 t += '\x1B\x45\x00';   // BOLD OFF
-
 t += '\n';
-t += 'Thank You Visit Again!\n';
+var footerText = document.getElementById('billFooter') ? document.getElementById('billFooter').value : '';
+if(footerText){
+  t += footerText + '\n';
+} else {
+  t += 'Thank You Visit Again!\n';
+}
+
   if(btCharacteristic && btServer && btServer.connected){
     try{
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40]));
