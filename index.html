@@ -1673,21 +1673,34 @@ function openCreditorsPage(){ var p=document.getElementById('creditorsPage'); if
 window.openCreditorsPage=openCreditorsPage; window.addCreditor=addCreditor; window.payCreditorNew=payCreditorNew; window.loadCreditorsNew=loadCreditorsNew;
 </script>
  <script>
-// Bill Footer Auto-Save
-const footerInput = document.querySelector('textarea[placeholder*="Footer"], input[placeholder*="Footer"], #billFooter, #footerText');
-
-if (footerInput) {
-  // Purana likha hua wapas lao
-  const savedFooter = localStorage.getItem('billFooter');
-  if (savedFooter) {
-    footerInput.value = savedFooter;
+// Bill Footer SAVE Button
+setTimeout(function(){
+  var footerInput = document.querySelector('textarea[placeholder*="Footer"], #billFooter, #footerText');
+  // Footer wala box dhoondho - agar upar wala na mile to "Enter Bill Footer" ke neeche wala textarea lo
+  if(!footerInput){
+    var allTextareas = document.querySelectorAll('textarea');
+    footerInput = allTextareas[allTextareas.length - 1];
   }
 
-  // Likhte hi save karo
-  footerInput.addEventListener('input', function() {
-    localStorage.setItem('billFooter', this.value);
-  });
-}
+  if(footerInput && !document.getElementById('saveFooterBtn')){
+    var btn = document.createElement('button');
+    btn.id = 'saveFooterBtn';
+    btn.textContent = '💾 SAVE FOOTER';
+    btn.style.cssText = 'width:100%;margin-top:10px;padding:12px;background:#00a651;color:#fff;font-size:16px;font-weight:bold;border:none;border-radius:10px;';
+    footerInput.parentNode.appendChild(btn);
+
+    // Purana save hua footer wapas lao
+    var saved = localStorage.getItem('billFooter');
+    if(saved){ footerInput.value = saved; }
+
+    btn.onclick = function(){
+      localStorage.setItem('billFooter', footerInput.value);
+      btn.textContent = '✅ SAVED!';
+      setTimeout(function(){ btn.textContent = '💾 SAVE FOOTER'; }, 2000);
+      alert('Footer Save Ho Gaya!');
+    };
+  }
+}, 500);
 </script>
 </body>
 </html>
