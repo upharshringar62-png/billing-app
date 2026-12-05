@@ -1672,5 +1672,22 @@ function payCreditorNew(id){ var arr=getCreds().filter(function(c){ return Strin
 function openCreditorsPage(){ var p=document.getElementById('creditorsPage'); if(p){ p.style.display='flex'; loadCreditorsNew(); } }
 window.openCreditorsPage=openCreditorsPage; window.addCreditor=addCreditor; window.payCreditorNew=payCreditorNew; window.loadCreditorsNew=loadCreditorsNew;
 </script>
+ <script>
+// Bill Footer Auto-Save
+const footerInput = document.querySelector('textarea[placeholder*="Footer"], input[placeholder*="Footer"], #billFooter, #footerText');
+
+if (footerInput) {
+  // Purana likha hua wapas lao
+  const savedFooter = localStorage.getItem('billFooter');
+  if (savedFooter) {
+    footerInput.value = savedFooter;
+  }
+
+  // Likhte hi save karo
+  footerInput.addEventListener('input', function() {
+    localStorage.setItem('billFooter', this.value);
+  });
+}
+</script>
 </body>
 </html>
