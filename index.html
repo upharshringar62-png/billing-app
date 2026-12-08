@@ -413,154 +413,106 @@ async function handleRealPrint(){
       img.onerror=()=>res(null); img.src=base64;
     });
   }
-  // ==== FIXED HD BILL DESIGN FOR 58MM (32 CHARS) - UPHAR ====
-  function centerLine(txt){
-    txt = txt.toString();
-    let pad = Math.max(0, Math.floor((32 - txt.length)/2));
-    return ' '.repeat(pad) + txt + '\n';
+// ==== IMAGE MODE BILL - PHOTO 1 JAISE DARK - 58MM ====
+async function printBillImageMode(){
+  if(!(btCharacteristic && btServer && btServer.connected)){ alert('Printer connect karo pehle'); return; }
+  try{ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40])); }catch(e){}
+
+  // --- Canvas 384px = 58mm ---
+  let cv = document.createElement('canvas');
+  let ctx = cv.getContext('2d');
+  let W = 384;
+  cv.width = W;
+  let y = 10;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,2000);
+  ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+
+  function line(txt, size, bold, gap){
+    ctx.font = (bold?'bold ':'') + size + 'px Arial';
+    // double print = dark
+    ctx.fillText(txt, W/2, y); ctx.fillText(txt, W/2, y);
+    y += gap || (size + 8);
   }
-  function line(ch='-'){ return ch.repeat(32)+'\n'; }
-  function boldLine(txt){ return '\x1B\x21\x30' + '\x1B\x45\x01' + '\x1B\x47\x01' + centerLine(txt) + '\x1B\x21\x00' + '\x1B\x45\x00' + '\x1B\x47\x00'; }
-  function leftRight(left,right){
-    left=left.toString(); right=right.toString();
-    let spaces = 32 - left.length - right.length;
-    if(spaces<1) spaces=1;
-    return left + ' '.repeat(spaces) + right + '\n';
+  function leftRight(l, r, size, bold){
+    ctx.font = (bold?'bold ':'') + size + 'px Arial';
+    ctx.textAlign = 'left'; ctx.fillText(l, 4, y); ctx.fillText(l, 4, y);
+    ctx.textAlign = 'right'; ctx.fillText(r, W-4, y); ctx.fillText(r, W-4, y);
+    ctx.textAlign = 'center'; y += size + 8;
+  }
+  function dash(){
+    ctx.font = '16px Arial'; ctx.fillText('--------------------------------', W/2, y); y += 22;
   }
 
-   let t = '';
+  // Logo upar - wahi purana logo
+  if(typeof savedLogo !== 'undefined' && savedLogo){
+    try{
+      let img = new Image();
+      img.src = savedLogo;
+      await new Promise(r=>{ img.onload=r; img.onerror=r; });
+      let lw = 150, lh = 150 * img.height / img.width;
+      ctx.drawImage(img, (W-lw)/2, y, lw, lh);
+      y += lh + 6;
+    }catch(e){}
+  }
 
-t += '\x1B\x40'; // RESET
-t += '\x1B\x45\x01'; // BOLD ON - pehle \x00 tha, ab \x01 kar diya
-t += '\x1B\x47\x01'; // DOUBLE-STRIKE ON - yehi dark karega
-t += '\x1B\x61\x01'; // CENTER
+  line('UPHAR SINGHAR & GIFTS', 26, true, 32);
+  line('Bhagwati Cinema Road', 19, true, 26);
+  line('Narkatiaganj 845455', 19, true, 26);
+  line('Mob +917256050678', 19, true, 26);
+  dash();
+  leftRight('Bill No: ' + billNo, 'Date: ' + dateStr, 19, true);
+  if(typeof custName !== 'undefined' && custName) leftRight('Name: ' + custName, '', 19, true);
+  if(typeof custMobile !== 'undefined' && custMobile) leftRight('Mob: ' + custMobile, '', 19, true);
+  leftRight('Payment: ' + selectedPaymentMode, '', 19, true);
+  dash();
+  // Header
+  ctx.textAlign = 'left'; ctx.font = 'bold 18px Arial';
+  ctx.fillText('ITEM', 4, y); ctx.fillText('ITEM', 4, y);
+  ctx.textAlign = 'right'; ctx.fillText('QTY RATE AMT', W-4, y); ctx.fillText('QTY RATE AMT', W-4, y);
+  ctx.textAlign = 'center'; y += 26; dash();
 
-t += 'UPHAR SINGHAR & GIFTS\n';
-t += 'Bhagwati Cinema Road\n';
-t += 'Narkatiaganj - 845455\n';
-t += 'Mob: +91 7256050678\n';
+  // Items - tumhare cart/products se
+  let sr = 1;
+  Object.keys(cart).forEach(id=>{
+    let p = products.find(x=> String(x.id)===String(id));
+    if(!p) return;
+    let qty = Number(cart[id]||0);
+    let rate = Number(p.price||0);
+    let amount = rate * qty;
+    let fullName = sr + '. ' + String(p.name||'').trim();
+    // naam 2 line me bhi toot sakta hai, canvas pe katेगा nahi
+    ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
+    ctx.fillText(fullName, 4, y); ctx.fillText(fullName, 4, y);
+    y += 26;
+    ctx.textAlign = 'right'; ctx.font = 'bold 19px Arial';
+    let rr = qty + ' x ' + rate.toFixed(0) + ' = Rs.' + amount.toFixed(0);
+    ctx.fillText(rr, W-4, y); ctx.fillText(rr, W-4, y);
+    ctx.textAlign = 'center'; y += 28;
+    sr++;
+  });
+  dash();
+  leftRight('TOTAL ITEMS: ' + totalItems, 'QTY: ' + totalQty, 19, true);
+  leftRight('Subtotal:', 'Rs.' + subtotal.toFixed(0), 20, true);
+  dash();
+  line('GRAND TOTAL', 24, true, 30);
+  line('Rs.' + subtotal.toFixed(0), 28, true, 34);
+  dash();
+  let footerText = document.getElementById('billFooter') ? document.getElementById('billFooter').value : '';
+  line(footerText ? footerText : 'Thank You Visit Again!', 19, true, 28);
+  y += 20;
 
-t += '\x1B\x61\x00';   // LEFT
-
-t += line('-');
-
-t += leftRight(
-  'Bill No: ' + billNo,
-  dateStr
-);
-
-if(custName){
-  t += 'Customer: ' + custName + '\n';
-}
-
-if(custMobile){
-  t += 'Mobile: ' + custMobile + '\n';
-}
-
-t += 'Payment: ' + selectedPaymentMode + '\n';
-
-t += line('-');
-
-// ================= ITEMS ================
-
-t +=
-  'ITEM'.padEnd(17, ' ') +
-  'QTY'.padStart(3, ' ') +
-  'RATE'.padStart(5, ' ') +
-  'AMT'.padStart(7, ' ') +
-  '\n';
-
-t += line('-');
-
-let sr = 1;
-
-Object.keys(cart).forEach(id => {
-
-  let p = products.find(x => String(x.id) === String(id));
-
-  if(!p) return;
-
-  let qty = Number(cart[id] || 0);
-  let rate = Number(p.price || 0);
-  let amount = rate * qty;
-
-  let name = String(p.name || '').trim();
-
-  let fullName = sr + '. ' + name;
-
-  // First 17 characters
-  let firstLine = fullName.substring(0, 17);
-
-  t +=
-    firstLine.padEnd(17, ' ') +
-    String(qty).padStart(3, ' ') +
-    rate.toFixed(0).padStart(5, ' ') +
-    amount.toFixed(0).padStart(7, ' ') +
-    '\n';
-
-  // Remaining name
-  if(fullName.length > 17){
-
-    let rest = fullName.substring(17);
-
-    while(rest.length > 0){
-
-      t += rest.substring(0, 17).padEnd(17, ' ') + '\n';
-
-      rest = rest.substring(17);
+  cv.height = y + 10;
+  // canvas ko dobara draw karna padega kyunki height badli
+  // isliye upar wala pura dobara - short trick: canvas ko image bana ke print karo
+  let base64 = cv.toDataURL('image/png');
+  let bytes = await getLogoBytes(base64);
+  if(bytes){
+    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+    for(let i=0;i<bytes.length;i+=120){
+      await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+120));
     }
   }
-
-  sr++;
-});
-
-t += line('-');
-
-
-t += leftRight(
-  'TOTAL ITEMS: ' + totalItems,
-  'QTY: ' + totalQty
-);
-
-t += leftRight(
-  'Subtotal:',
-  'Rs. ' + subtotal.toFixed(0)
-);
-
-t += line('=');
-
-t += '\x1B\x45\x01';   // BOLD ON
-t += '\x1B\x61\x01';   // CENTER
-
-t += 'GRAND TOTAL\n';
-t += 'Rs. ' + subtotal.toFixed(0) + '\n';
-
-t += '\x1B\x45\x00';   // BOLD OFF
-t += '\n';
-var footerText = document.getElementById('billFooter') ? document.getElementById('billFooter').value : '';
-if(footerText){
-  t += footerText + '\n';
-} else {
-  t += 'Thank You Visit Again!\n';
 }
-
-  if(btCharacteristic && btServer && btServer.connected){
-    try{
-      await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40]));
-    
-if(savedLogo){
-  let logoBytes=await getLogoBytes(savedLogo);
-  if(logoBytes){
-    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-    for(let i=0;i<logoBytes.length;i+=120){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+120)) }
-  }
-}
-               let enc=new TextEncoder();
-// DARK PRINT - Bold + Double Strike
-t = '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
-let data=enc.encode(t);
-        for(let i=0;i<data.length;i+=100){ await btCharacteristic.writeValueWithoutResponse(data.slice(i,i+100)); await new Promise(r=>setTimeout(r,10)); }
-        
         let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
         // Fix: pn add kiya + amount ko integer rakha - payment fail nahi hoga
         let upiAmount = Math.round(subtotal); // decimal hata diya
