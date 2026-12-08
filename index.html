@@ -430,9 +430,10 @@ async function handleRealPrint(){
 
    let t = '';
 
-t += '\x1B\x40';        // RESET
-t += '\x1B\x45\x00';   // BOLD ON
-t += '\x1B\x61\x01';   // CENTER
+t += '\x1B\x40'; // RESET
+t += '\x1B\x45\x01'; // BOLD ON - pehle \x00 tha, ab \x01 kar diya
+t += '\x1B\x47\x01'; // DOUBLE-STRIKE ON - yehi dark karega
+t += '\x1B\x61\x01'; // CENTER
 
 t += 'UPHAR SINGHAR & GIFTS\n';
 t += 'Bhagwati Cinema Road\n';
