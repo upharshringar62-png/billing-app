@@ -547,13 +547,7 @@ if(footerText){
   if(btCharacteristic && btServer && btServer.connected){
     try{
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40]));
-      if(savedLogo){
-        let logoBytes=await getLogoBytes(savedLogo);
-        if(logoBytes){
-          await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-          for(let i=0;i<logoBytes.length;i+=120){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+120)); await new Promise(r=>setTimeout(r,30)); }
-        }
-      }
+      
               let enc=new TextEncoder();
 // DARK PRINT - Bold + Double Strike
 t = '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
