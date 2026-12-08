@@ -414,7 +414,7 @@ async function handleRealPrint(){
     });
   }
 // ==== IMAGE MODE BILL - PHOTO 1 JAISE DARK - 58MM ====
-async function printBillImageMode(){
+async function printBill(){
   if(!(btCharacteristic && btServer && btServer.connected)){ alert('Printer connect karo pehle'); return; }
   try{ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40])); }catch(e){}
 
