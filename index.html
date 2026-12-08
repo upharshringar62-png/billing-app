@@ -420,7 +420,7 @@ async function handleRealPrint(){
     return ' '.repeat(pad) + txt + '\n';
   }
   function line(ch='-'){ return ch.repeat(32)+'\n'; }
-  function boldLine(txt){ return '\x1B\x45\x01' + centerLine(txt) + '\x1B\x45\x00'; } // ESC E bold on
+  function boldLine(txt){ return '\x1B\x21\x30' + '\x1B\x45\x01' + '\x1B\x47\x01' + centerLine(txt) + '\x1B\x21\x00' + '\x1B\x45\x00' + '\x1B\x47\x00'; }
   function leftRight(left,right){
     left=left.toString(); right=right.toString();
     let spaces = 32 - left.length - right.length;
@@ -547,8 +547,15 @@ if(footerText){
   if(btCharacteristic && btServer && btServer.connected){
     try{
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40]));
-      
-              let enc=new TextEncoder();
+    
+if(savedLogo){
+  let logoBytes=await getLogoBytes(savedLogo);
+  if(logoBytes){
+    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+    for(let i=0;i<logoBytes.length;i+=120){ await btCharacteristic.writeValueWithoutResponse(logoBytes.slice(i,i+120)) }
+  }
+}
+               let enc=new TextEncoder();
 // DARK PRINT - Bold + Double Strike
 t = '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
 let data=enc.encode(t);
