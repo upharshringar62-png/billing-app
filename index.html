@@ -501,16 +501,12 @@ async function printBill(){
   line(footerText ? footerText : 'Thank You Visit Again!', 19, true, 28);
   y += 20;
 
-  cv.height = y + 10;
-  // canvas ko dobara draw karna padega kyunki height badli
-  // isliye upar wala pura dobara - short trick: canvas ko image bana ke print karo
-  let base64 = cv.toDataURL('image/png');
-  let bytes = await getLogoBytes(base64);
-  if(bytes){
-    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-    for(let i=0;i<bytes.length;i+=120){
-      await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+120));
-    }
+let base64 = cv.toDataURL('image/png');
+let bytes = await getLogoBytes(base64);
+if(bytes){
+  await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+  for(let i=0;i<bytes.length;i+=120){
+    await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+120));
   }
 }
         let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
