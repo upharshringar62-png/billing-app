@@ -1672,5 +1672,102 @@ function payCreditorNew(id){ var arr=getCreds().filter(function(c){ return Strin
 function openCreditorsPage(){ var p=document.getElementById('creditorsPage'); if(p){ p.style.display='flex'; loadCreditorsNew(); } }
 window.openCreditorsPage=openCreditorsPage; window.addCreditor=addCreditor; window.payCreditorNew=payCreditorNew; window.loadCreditorsNew=loadCreditorsNew;
 </script>
+ <script>
+// ==== DARK PRINT PHOTO 1 JAISA ====
+async function printBillDark(){
+  if(!(btCharacteristic && btServer && btServer.connected)){ alert('Printer connect karo pehle'); return; }
+  try{ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x40])); }catch(e){}
+
+  let cv = document.createElement('canvas');
+  let ctx = cv.getContext('2d');
+  let W = 384;
+  cv.width = W; cv.height = 1500;
+  let y = 12;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,1500);
+  ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+
+  function line(txt, size, bold, gap){
+    ctx.font = (bold?'bold ':'') + size + 'px Arial';
+    ctx.fillText(txt, W/2, y); ctx.fillText(txt, W/2, y);
+    y += gap || (size + 8);
+  }
+  function leftRight(l, r, size, bold){
+    ctx.font = (bold?'bold ':'') + size + 'px Arial';
+    ctx.textAlign = 'left'; ctx.fillText(l, 4, y); ctx.fillText(l, 4, y);
+    ctx.textAlign = 'right'; ctx.fillText(r, W-4, y); ctx.fillText(r, W-4, y);
+    ctx.textAlign = 'center'; y += size + 8;
+  }
+  function dash(){
+    ctx.font = '16px Arial'; ctx.fillText('--------------------------------', W/2, y); y += 22;
+  }
+
+  if(typeof savedLogo !== 'undefined' && savedLogo){
+    try{
+      let img = new Image(); img.src = savedLogo;
+      await new Promise(r=>{ img.onload=r; img.onerror=r; });
+      let lw = 140, lh = 140 * img.height / img.width;
+      ctx.drawImage(img, (W-lw)/2, y, lw, lh);
+      y += lh + 8;
+    }catch(e){}
+  }
+
+  line('UPHAR SINGHAR & GIFTS', 26, true, 32);
+  line('Bhagwati Cinema Road', 19, true, 26);
+  line('Narkatiaganj 845455', 19, true, 26);
+  line('Mob +917256050678', 19, true, 26);
+  dash();
+  leftRight('Bill No: ' + billNo, 'Date: ' + dateStr, 19, true);
+  if(typeof custName !== 'undefined' && custName) leftRight('Name: ' + custName, '', 19, true);
+  if(typeof custMobile !== 'undefined' && custMobile) leftRight('Mob: ' + custMobile, '', 19, true);
+  leftRight('Payment: ' + selectedPaymentMode, '', 19, true);
+  dash();
+  ctx.textAlign = 'left'; ctx.font = 'bold 18px Arial';
+  ctx.fillText('ITEM', 4, y); ctx.fillText('ITEM', 4, y);
+  ctx.textAlign = 'right'; ctx.fillText('QTY RATE AMT', W-4, y); ctx.fillText('QTY RATE AMT', W-4, y);
+  ctx.textAlign = 'center'; y += 26; dash();
+
+  let sr = 1;
+  Object.keys(cart).forEach(id=>{
+    let p = products.find(x=> String(x.id)===String(id));
+    if(!p) return;
+    let qty = Number(cart[id]||0);
+    let rate = Number(p.price||0);
+    let amount = rate * qty;
+    ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
+    let nm = sr + '. ' + String(p.name||'').trim();
+    ctx.fillText(nm, 4, y); ctx.fillText(nm, 4, y);
+    y += 26;
+    ctx.textAlign = 'right'; ctx.font = 'bold 19px Arial';
+    let rr = qty + ' x ' + rate.toFixed(0) + ' = Rs.' + amount.toFixed(0);
+    ctx.fillText(rr, W-4, y); ctx.fillText(rr, W-4, y);
+    ctx.textAlign = 'center'; y += 28; sr++;
+  });
+  dash();
+  leftRight('TOTAL ITEMS: ' + totalItems, 'QTY: ' + totalQty, 19, true);
+  leftRight('Subtotal:', 'Rs.' + subtotal.toFixed(0), 20, true);
+  dash();
+  line('GRAND TOTAL', 24, true, 30);
+  line('Rs.' + subtotal.toFixed(0), 28, true, 34);
+  dash();
+  let fTxt = document.getElementById('billFooter') ? document.getElementById('billFooter').value : '';
+  line(fTxt ? fTxt : 'Thank You Visit Again!', 19, true, 28);
+  y += 25;
+
+  let cv2 = document.createElement('canvas');
+  cv2.width = W; cv2.height = y + 10;
+  cv2.getContext('2d').drawImage(cv, 0, 0);
+  let base64 = cv2.toDataURL('image/png');
+  let bytes = await getLogoBytes(base64);
+  if(bytes){
+    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+    for(let i=0;i<bytes.length;i+=120){
+      await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+120));
+    }
+  }
+  try{
+    await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,0x0A,0x1D,0x56,0x00]));
+  }catch(e){}
+}
+</script>
 </body>
 </html>
