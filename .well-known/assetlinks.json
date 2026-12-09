@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.upharshringar62_png.twa",
+      "sha256_cert_fingerprints": [
+        "80:7B:E8:C3:81:0B:0F:4F:8E:A5:45:67:41:B4:14:76:F3:BA:23:ED:CD:8D:66:5B:73:AE:13:9F:48:1A:79:B7"
+      ]
+    }
+  }
+]
