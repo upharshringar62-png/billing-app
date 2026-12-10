@@ -294,7 +294,7 @@ function reprintKOT(index){
   if(typeof renderPreview === 'function') renderPreview();
   handlePreview();
 }
-let selectedPaymentMode = 'DUE';
+let selectedPaymentMode = 'CASH';
 function setPayMode(mode){
   selectedPaymentMode = mode;
   document.querySelectorAll('.payBtn').forEach(b=> { b.classList.remove('border-[#2e3ae8]','bg-[#eef0ff]'); b.classList.add('border-gray-200'); });
