@@ -1756,14 +1756,14 @@ async function printBillDark(){
     let p = products.find(x=> String(x.id)===String(id));
     if(!p) return;
     let qty = Number(cart[id]||0);
-    let rate = Number(p.price||0);
+    let mrp = Number(p.price||0); let pd = Number((window.prodDisc||{})[p.name]||0); let rate = Math.round(mrp*(100-pd)/100);
     let amount = rate * qty;
     ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
     let nm = sr + '. ' + String(p.name||'').trim();
     ctx.fillText(nm, 4, y); ctx.fillText(nm, 4, y);
     y += 26;
     ctx.textAlign = 'right'; ctx.font = 'bold 19px Arial';
-    let rr = qty + ' x ' + rate.toFixed(0) + ' = Rs.' + amount.toFixed(0);
+    let rr = pd>0 ? ('MRP '+mrp.toFixed(0)+' -'+pd+'% Rate '+rate.toFixed(0)+' x '+qty+' = Rs.'+amount.toFixed(0)) : (qty + ' x ' + rate.toFixed(0) + ' = Rs.' + amount.toFixed(0));
     ctx.fillText(rr, W-4, y); ctx.fillText(rr, W-4, y);
     ctx.textAlign = 'center'; y += 28; sr++;
   });
@@ -1793,6 +1793,32 @@ async function printBillDark(){
     await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,0x0A,0x1D,0x56,0x00]));
   }catch(e){}
 }
+</script>
+ <script>
+window.prodDisc = JSON.parse(localStorage.getItem('prodDisc')||'{}');
+setInterval(function(){
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length) return;
+    var m = el.textContent.match(/₹\s*([\d.]+)\s*x\s*(\d+)\s*=\s*₹/);
+    if(!m || el.dataset.discDone) return;
+    el.dataset.discDone = 1;
+    var row = el.parentElement;
+    var name = row.innerText.split('\n')[0].trim();
+    var inp = document.createElement('input');
+    inp.type='number'; inp.placeholder='Discount %';
+    inp.value = window.prodDisc[name]||'';
+    inp.style.cssText='width:110px;padding:6px;margin-top:6px;border:2px solid #6c5ce7;border-radius:10px;font-weight:bold';
+    inp.oninput=function(){
+      window.prodDisc[name]=Number(inp.value||0);
+      localStorage.setItem('prodDisc',JSON.stringify(window.prodDisc));
+      var mrp=Number(m[1]), qty=Number(m[2]), d=Number(inp.value||0);
+      var rate=Math.round(mrp*(100-d)/100);
+      el.textContent = d>0 ? ('MRP ₹'+mrp+' -'+d+'% Rate ₹'+rate+' x '+qty+' = ₹'+(rate*qty)) : ('₹'+mrp+' x '+qty+' = ₹'+(mrp*qty));
+    };
+    if(inp.value) inp.oninput();
+    el.after(inp);
+  });
+},800);
 </script>
 </body>
 </html>
