@@ -161,6 +161,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
    <div class="p-3 border-b space-y-2 bg-[#f6f7ff]">
   <input id="custName" placeholder="Customer Name" class="w-full h-9 rounded-full px-4 text-[12px] border outline-none"> 
   <input id="custMobile" placeholder="Mobile No" type="number" class="w-full h-9 rounded-full px-4 text-[12px] border outline-none">
+   <div class="flex items-center gap-2 mt-2">
+  <span class="text-[12px] font-bold">Discount</span>
+  <input id="discountPercent" type="number" placeholder="Discount" class="flex-1 h-9 rounded-full px-4 text-[12px] border outline-none" oninput="if(window.updatePreview)updatePreview();if(window.renderPreview)renderPreview()">
+</div>
+<div class="flex gap-4 mt-2 text-[12px] font-bold">
+  <label><input type="radio" name="discType" value="percent" checked> Percentage(%)</label>
+  <label><input type="radio" name="discType" value="fixed"> Fixed</label>
+</div> 
 </div>
 <div class="p-3 border-b bg-[#f0f2ff]"><div class="text-[11px] font-bold mb-2">Payment Mode</div><div class="grid grid-cols-3 gap-2"><button onclick="setPayMode('CASH')" id="btnCASH" class="payBtn border-2 border-[#2e3a8e] bg-[#eef0ff] rounded-xl py-2.5 font-bold text-[11px]">💵 CASH</button><button onclick="setPayMode('ONLINE')" id="btnONLINE" class="payBtn border-2 border-gray-200 rounded-xl py-2.5 font-bold text-[11px]">📱 ONLINE</button><button onclick="setPayMode('DUE')"id="btnDUE" class="payBtn border-2 border-gray-200 [#2e3ae8] bg-[#eef0ff] rounded-xl py-2.5 font-bold text-[11px]">📋 DUE</button></div></div>
     <div id="previewList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
@@ -171,6 +179,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
 <div id="editProductModal" class="fixed inset-0 bg-[#f5f5f5] hidden z-[101] overflow-y-auto"><div class="bg-[#3f51b5] text-white p-3 flex gap-3"><button onclick="closeEditModal()">←</button><h2 class="font-bold">Update Product</h2></div><div class="p-4"><div class="flex flex-col items-center"><img id="editProductImage" class="h-20 w-20 object-contain mx-auto bg-white border rounded-lg"><input type="file" id="editProductImageInput" accept="image/*" hidden><button type="button" onclick="document.getElementById('editProductImageInput').click()" class="mt-3 bg-[#eef0ff] text-[#3f51b5] px-5 py-2 rounded-full text-[12px] font-bold">📷 CHANGE IMAGE</button></div><input id="editProductName" class="w-full mt-4 border p-3 rounded-lg font-bold" placeholder="Product Name"><input id="editProductPrice" type="number" class="w-full mt-3 border p-3 rounded-lg" placeholder="Sale Price"><button onclick="saveUpdatedProduct()" class="w-full bg-[#3f51b5] text-white py-3 rounded-lg font-bold mt-4">Update Product</button></div></div>
 <script>
 // DATA
+ function calcDiscount(subtotal){
+  let v = parseFloat(document.getElementById('discountPercent')?.value)||0;
+  let type = document.querySelector('input[name="discType"]:checked')?.value || 'percent';
+  if(type=='fixed') return Math.min(v, subtotal);
+  return subtotal * v / 100;
+}
+function discLabel(subtotal){
+  let v = parseFloat(document.getElementById('discountPercent')?.value)||0;
+  let type = document.querySelector('input[name="discType"]:checked')?.value || 'percent';
+  if(!v) return '';
+  return type=='fixed' ? `Discount: -₹${v}` : `Discount:(${v}%) -₹${Math.round(calcDiscount(subtotal))}`;
+}
 let selectedCat = 'all';
 let searchText = '';
 let cart = {};
