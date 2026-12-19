@@ -493,7 +493,7 @@ t +=
 
 t += line('-');
 
-let sr = 1;
+let sr = 1; let discSubtotal = 0;
 
 Object.keys(cart).forEach(id => {
 
@@ -502,8 +502,8 @@ Object.keys(cart).forEach(id => {
   if(!p) return;
 
   let qty = Number(cart[id] || 0);
-  let rate = Number(p.price || 0);
-  let amount = rate * qty;
+  let mrp = Number(p.price||0); let pd = (typeof isFixedMode==='function' && isFixedMode()) ? 0 : Number((window.prodDisc||{})[p.name]||0); let rate = Math.round(mrp*(100-pd)/100);
+  let amount = rate * qty; discSubtotal += amount;
 
   let name = String(p.name || '').trim();
 
@@ -512,15 +512,11 @@ Object.keys(cart).forEach(id => {
   // First 17 characters
   let firstLine = fullName.substring(0, 17);
 
-  t +=
-    firstLine.padEnd(17, ' ') +
-    String(qty).padStart(3, ' ') +
-    rate.toFixed(0).padStart(5, ' ') +
-    amount.toFixed(0).padStart(7, ' ') +
-    '\n';
+  t += fullName + '\n';
+t += pd>0 ? (' MRP '+mrp.toFixed(0)+' -'+pd+'% Rate '+rate.toFixed(0)+' x '+qty+' = '+amount.toFixed(0)+'\n') : (' '+qty+' x '+rate.toFixed(0)+' = '+amount.toFixed(0)+'\n');
 
   // Remaining name
-  if(fullName.length > 17){
+  if(false){
 
     let rest = fullName.substring(17);
 
@@ -545,8 +541,9 @@ t += leftRight(
 
 t += leftRight(
   'Subtotal:',
-  'Rs. ' + subtotal.toFixed(0)
+ 'Rs. ' + discSubtotal.toFixed(0)
 );
+if(typeof calcDiscount==='function' && calcDiscount(discSubtotal)>0) t += leftRight(discLabel(discSubtotal).replace('₹','Rs.'), ''); 
 
 t += line('=');
 
@@ -554,7 +551,7 @@ t += '\x1B\x45\x01';   // BOLD ON
 t += '\x1B\x61\x01';   // CENTER
 
 t += 'GRAND TOTAL\n';
-t += 'Rs. ' + subtotal.toFixed(0) + '\n';
+t += 'Rs. ' + (discSubtotal - (typeof calcDiscount==='function' ? calcDiscount(discSubtotal) : 0)).toFixed(0) + '\n';
 
 t += '\x1B\x45\x00';   // BOLD OFF
 
@@ -578,7 +575,7 @@ let data=enc.encode(t);
         
         let upiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
         // Fix: pn add kiya + amount ko integer rakha - payment fail nahi hoga
-        let upiAmount = Math.round(subtotal); // decimal hata diya
+        let upiAmount = Math.round(discSubtotal - (typeof calcDiscount==='function' ? calcDiscount(discSubtotal) : 0));
         let upiString = 'upi://pay?pa='+upiId+'&pn=UPHAR SINGHAR&am='+upiAmount+'&cu=INR';
 
         // --- FAST LOCAL QR (No internet, 0.2 sec me banega) ---
