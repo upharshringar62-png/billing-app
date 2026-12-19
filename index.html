@@ -1756,7 +1756,7 @@ async function printBillDark(){
     let p = products.find(x=> String(x.id)===String(id));
     if(!p) return;
     let qty = Number(cart[id]||0);
-    let mrp = Number(p.price||0); let pd = Number((window.prodDisc||{})[p.name]||0); let rate = Math.round(mrp*(100-pd)/100);
+    let mrp = Number(p.price||0); let pd = (typeof isFixedMode==='function' && isFixedMode()) ? 0 : Number((window.prodDisc||{})[p.name]||0); let rate = Math.round(mrp*(100-pd)/100);
     let amount = rate * qty;
     ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
     let nm = sr + '. ' + String(p.name||'').trim();
@@ -1838,6 +1838,33 @@ setInterval(function(){
     }
   });
 },500);
+</script>
+ <script>
+function isFixedMode(){
+  var fixed = false;
+  document.querySelectorAll('input[type=radio]').forEach(function(r){
+    var t = (r.parentElement ? r.parentElement.textContent : '');
+    if(t.includes('Fixed') && r.checked) fixed = true;
+  });
+  return fixed;
+}
+setInterval(function(){
+  var fixed = isFixedMode();
+  document.querySelectorAll('input[type=number]').forEach(function(inp){
+    if(inp.style.width === '110px') inp.style.display = fixed ? 'none' : '';
+  });
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length) return;
+    var m = el.textContent.match(/MRP\s*₹\s*([\d.]+).*x\s*(\d+)\s*=\s*₹/);
+    if(m && fixed){
+      el.textContent = '₹'+m[1]+' x '+m[2]+' = ₹'+(Number(m[1])*Number(m[2]));
+    }
+    if(!fixed && /^₹[\d.]+\s*x\s*\d+\s*=\s*₹/.test(el.textContent.trim())){
+      var inp = el.nextElementSibling;
+      if(inp && inp.tagName==='INPUT' && inp.value) inp.oninput();
+    }
+  });
+},300);
 </script>
 </body>
 </html>
