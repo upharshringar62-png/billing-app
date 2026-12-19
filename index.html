@@ -1820,5 +1820,24 @@ setInterval(function(){
   });
 },800);
 </script>
+ <script>
+setInterval(function(){
+  var sum = 0, found = false;
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length) return;
+    var m = el.textContent.match(/=\s*₹\s*([\d.]+)\s*$/);
+    if(m && /x\s*\d+/.test(el.textContent)){ sum += Number(m[1]); found = true; }
+  });
+  if(!found) return;
+  var finalTotal = sum;
+  if(typeof calcDiscount === 'function') finalTotal = sum - calcDiscount(sum);
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length) return;
+    if(/^₹[\d.]+$/.test(el.textContent.trim()) && el.offsetParent !== null){
+      el.textContent = '₹' + finalTotal.toFixed(1);
+    }
+  });
+},500);
+</script>
 </body>
 </html>
