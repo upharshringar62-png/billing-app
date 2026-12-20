@@ -1839,8 +1839,8 @@ setInterval(function(){
 function isFixedMode(){
   var fixed = false;
   document.querySelectorAll('input[type=radio]').forEach(function(r){
-    var t = (r.parentElement ? r.parentElement.textContent : '');
-    if(t.includes('Fixed') && r.checked) fixed = true;
+    var lab = r.closest('label'); var t = lab ? lab.textContent.trim() : ((r.nextSibling && r.nextSibling.textContent) || '').trim();
+    if(t.startsWith('Fixed') && r.checked) fixed = true;
   });
   return fixed;
 }
