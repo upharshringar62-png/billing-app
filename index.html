@@ -512,11 +512,10 @@ Object.keys(cart).forEach(id => {
   // First 17 characters
   let firstLine = fullName.substring(0, 17);
 
-  t += fullName + '\n';
-t += pd>0 ? (' MRP '+mrp.toFixed(0)+' -'+pd+'% Rate '+rate.toFixed(0)+' x '+qty+' = '+amount.toFixed(0)+'\n') : (' '+qty+' x '+rate.toFixed(0)+' = '+amount.toFixed(0)+'\n');
-
+  t += firstLine.padEnd(17,' ') + String(qty).padStart(3,' ') + rate.toFixed(0).padStart(5,' ') + amount.toFixed(0).padStart(7,' ') + '\n';
+if(pd>0) t += '   MRP '+mrp.toFixed(0)+' -'+pd+'% Rate '+rate.toFixed(0)+'\n';
   // Remaining name
-  if(false){
+  if(fullName.length > 17){
 
     let rest = fullName.substring(17);
 
