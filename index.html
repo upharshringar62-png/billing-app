@@ -1884,7 +1884,7 @@ setInterval(function(){
   }
   var fixed = document.querySelector('input[name="discType"]:checked')?.value === 'fixed';
   document.querySelectorAll('*').forEach(function(el){
-    if(el.children.length) return;
+  if(el.children.length) return;
     if(!/x\s*\d+\s*=\s*₹/.test(el.textContent)) return;
     var inp2 = el.nextElementSibling;
     if(!inp2 || inp2.tagName!=='INPUT' || inp2.style.width!=='110px') return;
@@ -1900,6 +1900,6 @@ setInterval(function(){
              : ('MRP ₹'+base+' x '+qty+' = ₹'+(base*qty)));
   });
 },300);
-</script>
+</script>  
 </body>
 </html>
