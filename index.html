@@ -502,7 +502,7 @@ Object.keys(cart).forEach(id => {
   if(!p) return;
 
   let qty = Number(cart[id] || 0);
-  let mrp = Number(p.price||0); let radios = document.querySelectorAll('input[type=radio]'); let fixedMode = radios[1] && radios[1].checked; let discInputs = [...document.querySelectorAll('input[type=number]')].filter(i=>i.style.width==='110px'); let pd = fixedMode ? 0 : Number((discInputs[sr-1] && discInputs[sr-1].value) || (window.prodDisc||{})[String(p.name||'').trim()] || 0); let rate = Math.round(mrp*(100-pd)/100);
+  let fixedMode = document.querySelector('input[name="discType"]:checked')?.value === 'fixed'; let mrp = fixedMode ? Number(p.price||0) : Number(p.mrp||p.price||0); let discInputs = [...document.querySelectorAll('input[type=number]')].filter(i=>i.style.width==='110px'); let pd = fixedMode ? 0 : Number((discInputs[sr-1] && discInputs[sr-1].value) || 0); let rate = Math.round(mrp*(100-pd)/100);
   let amount = rate * qty; discSubtotal += amount;
 
   let name = String(p.name || '').trim();
@@ -715,6 +715,7 @@ async function saveUpdatedProduct(){
   let prod = products.find(p => String(p.id) === String(selectedProductId) || String(p.firebaseId) === String(selectedProductId)); if(!prod) return;
   prod.name = document.getElementById('editProductName').value;
   prod.price = parseFloat(document.getElementById('editProductPrice').value) || 0;
+ prod.mrp = parseFloat(document.getElementById('editProductMrp')?.value) || prod.price;
   const imageInput = document.getElementById('editProductImageInput');
   if(imageInput.files && imageInput.files[0]){
     const reader = new FileReader();
@@ -746,13 +747,14 @@ window.addProductWithCategory = async () => {
   let name = prompt(`Product Name (${catName}):`);
   if(!name) return;
   let price = Number(prompt('Price:') || 0);
+ let mrp = Number(prompt('MRP:') || price);
   let costPrice = Number(prompt('Cost Price:') || 0);
   let stock = Number(prompt('Stock:') || 0);
   
   let p = {
     id: Date.now().toString(),
     name: name.trim(),
-    price: price,
+    price: price, mrp: mrp,
     costPrice: costPrice,
     stock: stock,
     image: '',
@@ -1859,6 +1861,43 @@ setInterval(function(){
       var inp = el.nextElementSibling;
       if(inp && inp.tagName==='INPUT' && inp.value) inp.oninput();
     }
+  });
+},300);
+</script>
+ <script>
+setInterval(function(){
+  var price = document.getElementById('editProductPrice');
+  if(price && !document.getElementById('editProductMrp')){
+    var inp = document.createElement('input');
+    inp.id='editProductMrp'; inp.type='number'; inp.placeholder='MRP';
+    inp.className = price.className;
+    price.after(inp);
+  }
+  var modal = document.getElementById('editProductModal');
+  var mrpInp = document.getElementById('editProductMrp');
+  if(modal && mrpInp && !modal.classList.contains('hidden')){
+    var prod = (window.products||[]).find(function(p){ return String(p.id)===String(selectedProductId); });
+    if(prod && mrpInp.dataset.forId !== String(prod.id)){
+      mrpInp.value = prod.mrp || '';
+      mrpInp.dataset.forId = String(prod.id);
+    }
+  }
+  var fixed = document.querySelector('input[name="discType"]:checked')?.value === 'fixed';
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length) return;
+    if(!/x\s*\d+\s*=\s*₹/.test(el.textContent)) return;
+    var inp2 = el.nextElementSibling;
+    if(!inp2 || inp2.tagName!=='INPUT' || inp2.style.width!=='110px') return;
+    var name = el.parentElement.innerText.split('\n')[0].trim();
+    var prod2 = (window.products||[]).find(function(p){ return String(p.name).trim()===name; });
+    if(!prod2) return;
+    var qty = Number(el.textContent.match(/x\s*(\d+)/)[1]);
+    var base = fixed ? Number(prod2.price||0) : Number(prod2.mrp||prod2.price||0);
+    var d = fixed ? 0 : Number(inp2.value||0);
+    var rate = Math.round(base*(100-d)/100);
+    el.textContent = fixed ? ('₹'+base+' x '+qty+' = ₹'+(base*qty))
+      : (d>0 ? ('MRP ₹'+base+' -'+d+'% Rate ₹'+rate+' x '+qty+' = ₹'+(rate*qty))
+             : ('MRP ₹'+base+' x '+qty+' = ₹'+(base*qty)));
   });
 },300);
 </script>
