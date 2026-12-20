@@ -1868,10 +1868,16 @@ setInterval(function(){
 setInterval(function(){
   var price = document.getElementById('editProductPrice');
   if(price && !document.getElementById('editProductMrp')){
+    price.placeholder = 'Sell Price';
+    var lab = document.createElement('div');
+    lab.id = 'editProductMrpLabel';
+    lab.textContent = 'MRP';
+    lab.style.cssText = 'font-size:12px;font-weight:bold;margin-top:8px';
+    price.after(lab);
     var inp = document.createElement('input');
     inp.id='editProductMrp'; inp.type='number'; inp.placeholder='MRP';
     inp.className = price.className;
-    price.after(inp);
+    lab.after(inp);
   }
   var modal = document.getElementById('editProductModal');
   var mrpInp = document.getElementById('editProductMrp');
@@ -1883,23 +1889,28 @@ setInterval(function(){
     }
   }
   var fixed = document.querySelector('input[name="discType"]:checked')?.value === 'fixed';
-  document.querySelectorAll('*').forEach(function(el){
-  if(el.children.length) return;
-    if(!/x\s*\d+\s*=\s*₹/.test(el.textContent)) return;
-    var inp2 = el.nextElementSibling;
-    if(!inp2 || inp2.tagName!=='INPUT' || inp2.style.width!=='110px') return;
-    var name = el.parentElement.innerText.split('\n')[0].trim();
-    var prod2 = (window.products||[]).find(function(p){ return String(p.name).trim()===name; });
+  document.querySelectorAll('#previewList input').forEach(function(inp2,idx){
+    if(!/Discount/.test(inp2.placeholder||'')) return;
+    var row = inp2;
+    while(row && !/x\s*\d+\s*=\s*₹/.test(row.innerText||'')) row = row.parentElement;
+    if(!row) return;
+    var cartId = Object.keys(cart)[idx];
+    var prod2 = (window.products||[]).find(function(p){ return String(p.id)===String(cartId); });
     if(!prod2) return;
-    var qty = Number(el.textContent.match(/x\s*(\d+)/)[1]);
-    var base = fixed ? Number(prod2.price||0) : Number(prod2.mrp||prod2.price||0);
-    var d = fixed ? 0 : Number(inp2.value||0);
-    var rate = Math.round(base*(100-d)/100);
-    el.textContent = fixed ? ('₹'+base+' x '+qty+' = ₹'+(base*qty))
-      : (d>0 ? ('MRP ₹'+base+' -'+d+'% Rate ₹'+rate+' x '+qty+' = ₹'+(rate*qty))
-             : ('MRP ₹'+base+' x '+qty+' = ₹'+(base*qty)));
+    row.querySelectorAll('*').forEach(function(el){
+      if(el.children.length) return;
+      var m = el.textContent.match(/x\s*(\d+)\s*=\s*₹/);
+      if(!m) return;
+      var qty = Number(m[1]);
+      var base = fixed ? Number(prod2.price||0) : Number(prod2.mrp||prod2.price||0);
+      var d = fixed ? 0 : Number(inp2.value||0);
+      var rate = Math.round(base*(100-d)/100);
+      el.textContent = fixed ? ('₹'+base+' x '+qty+' = ₹'+(base*qty))
+        : (d>0 ? ('MRP ₹'+base+' -'+d+'% Rate ₹'+rate+' x '+qty+' = ₹'+(rate*qty))
+               : ('MRP ₹'+base+' x '+qty+' = ₹'+(base*qty)));
+    });
   });
 },300);
-</script>  
+</script>
 </body>
 </html>
