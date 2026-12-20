@@ -772,6 +772,7 @@ window.addProductWithCategory = async () => {
       id: p.id,
       name: p.name,
       price: Number(p.price||0),
+     mrp: Number(p.mrp||p.price||0),
       costPrice: Number(p.costPrice||0),
       stock: Number(p.stock||0),
       image: p.image || '',
@@ -966,6 +967,7 @@ window.firebaseUpdateProduct = async (p) => {
       stock: Number(p.stock || 0),
       costPrice: Number(p.costPrice || 0),
       price: Number(p.price || 0),
+     mrp: Number(p.mrp || p.price || 0),
       name: p.name || ''
     };
     // Image hai toh Firebase pe bhejo - tabhi app delete pe bhi wapas aayega
@@ -1420,6 +1422,7 @@ window.firebaseUpdateProduct = async (p)=>{
       await updateDoc(doc(db,"products",prod.firebaseId), {
         name: p.name,
         price: Number(p.price||0),
+       mrp: Number(p.mrp||p.price||0),
         costPrice: Number(p.costPrice||0),
         stock: Number(p.stock||0),
         cat: p.cat||p.categoryId||'',
