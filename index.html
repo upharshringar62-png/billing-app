@@ -568,7 +568,7 @@ t += 'Thank You Visit Again!\n';
       }
               let enc=new TextEncoder();
 // DARK PRINT - Bold + Double Strike
-t = '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
+t = '\x1B\x4D\x00' + '\x1B\x45\x01' + '\x1B\x47\x01' + t + '\x1B\x47\x00' + '\x1B\x45\x00';
 let data=enc.encode(t);
         for(let i=0;i<data.length;i+=100){ await btCharacteristic.writeValueWithoutResponse(data.slice(i,i+100)); await new Promise(r=>setTimeout(r,10)); }
         
