@@ -2062,5 +2062,31 @@ try{ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,
 document.getElementById('guaranteeBox').style.display='none';
 }
 </script>
+ <script>
+document.querySelectorAll('button').forEach(b=>{ if(b.textContent.trim()==='Guarantee') b.style.display='none'; });
+let partyEl=[...document.querySelectorAll('*')].find(e=>e.children.length===0 && e.textContent.trim()==='PARTY');
+if(partyEl){
+let navBtn=partyEl.closest('button') || partyEl.parentElement;
+let clone=navBtn.cloneNode(true);
+clone.innerHTML=clone.innerHTML.replace('PARTY','GUARANTEE');
+clone.onclick=function(){ openGuarantee(); };
+navBtn.replaceWith(clone);
+}
+</script>
+ <script>
+(function(){
+let footerBox=document.getElementById('billFooter');
+if(!footerBox) return;
+let savedFooter=localStorage.getItem('upharBillFooter');
+if(savedFooter) footerBox.value=savedFooter;
+footerBox.addEventListener('input',function(){
+localStorage.setItem('upharBillFooter',footerBox.value);
+});
+setTimeout(function(){
+let s=localStorage.getItem('upharBillFooter');
+if(s) footerBox.value=s;
+},600);
+})();
+</script>
 </body>
 </html>
