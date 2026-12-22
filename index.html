@@ -1843,6 +1843,33 @@ res(new Uint8Array(bytes));
   await new Promise(r=>setTimeout(r,15));
 }
   }
+ try{
+let qrEnc = new TextEncoder();
+let qrUpiId = localStorage.getItem('upiId') || 'paytmqr6u42je@ptys';
+let qrAmt = Math.round(subtotal);
+let qrData2 = 'upi://pay?pa='+qrUpiId+'&pn=UPHAR SINGHAR&am='+qrAmt+'&cu=INR';
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x04,0x00,0x31,0x41,0x32,0x00]));
+await new Promise(r=>setTimeout(r,50));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x06]));
+await new Promise(r=>setTimeout(r,50));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x45,0x30]));
+await new Promise(r=>setTimeout(r,50));
+let qb = qrEnc.encode(qrData2);
+let qlen = qb.length + 3;
+let qpL = qlen % 256; let qpH = Math.floor(qlen/256);
+let qstore = new Uint8Array([0x1D,0x28,0x6B,qpL,qpH,0x31,0x50,0x30, ...qb]);
+for(let i=0;i<qstore.length;i+=120){
+await btCharacteristic.writeValueWithoutResponse(qstore.slice(i,i+120));
+await new Promise(r=>setTimeout(r,30));
+}
+await new Promise(r=>setTimeout(r,80));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x51,0x30]));
+await new Promise(r=>setTimeout(r,50));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x45,0x01,0x1B,0x47,0x01]));
+await btCharacteristic.writeValueWithoutResponse(qrEnc.encode("\nSCAN TO PAY\nRs."+qrAmt+"\n"));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x00]));
+}catch(qrE){ console.log('QR fail', qrE); }
   try{
     await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,0x0A,0x1D,0x56,0x00]));
   }catch(e){}
