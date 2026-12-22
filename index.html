@@ -1701,6 +1701,9 @@ window.openCreditorsPage=openCreditorsPage; window.addCreditor=addCreditor; wind
  <script>
 // ==== DARK PRINT PHOTO 1 JAISA ====
 async function printBillDark(){
+ window._printDisc = {};
+let _discInputs = Array.from(document.querySelectorAll('#previewList input')).filter(i=>/Discount/.test(i.placeholder||''));
+Object.keys(cart).forEach((id,idx)=>{ window._printDisc[id] = Number(_discInputs[idx] ? _discInputs[idx].value : 0); });
  let billNo = parseInt(localStorage.getItem('lastBillNo')||1,10);
 let custName = document.getElementById('custName')?.value || '';
 let custMobile = document.getElementById('custMobile')?.value || '';
@@ -1712,7 +1715,7 @@ Object.keys(cart).forEach(id=>{
   let p=products.find(x=>String(x.id)===String(id)); if(!p) return;
   let qty=Number(cart[id]||0);
   let fx=(typeof isFixedMode==='function' && isFixedMode());
-  let pd=fx?0:Number((window.prodDisc||{})[p.name]||0);
+  let pd=fx?0:Number((window._printDisc||{})[id]||0);
   let base=Number((fx?p.price:(p.mrp||p.price))||0);
   let rate=Math.round(base*(100-pd)/100);
   totalItems++; totalQty+=qty; subtotal+=rate*qty;
@@ -1779,7 +1782,7 @@ res(new Uint8Array(bytes));
     try{
       let img = new Image(); img.src = savedLogo;
       await new Promise(r=>{ img.onload=r; img.onerror=r; });
-      let lw = 200, lh = 200 * img.height / img.width;
+      let lw = 300, lh = 300 * img.height / img.width;
       ctx.drawImage(img, (W-lw)/2, y, lw, lh);
       y += lh + 8;
     }catch(e){}
@@ -1805,7 +1808,7 @@ res(new Uint8Array(bytes));
     let p = products.find(x=> String(x.id)===String(id));
     if(!p) return;
     let qty = Number(cart[id]||0);
-    let mrp = Number(((typeof isFixedMode==='function'&&isFixedMode())?p.price:(p.mrp||p.price))||0); let pd = (typeof isFixedMode==='function' && isFixedMode()) ? 0 : Number((window.prodDisc||{})[p.name]||0); let rate = Math.round(mrp*(100-pd)/100);
+    let mrp = Number(((typeof isFixedMode==='function'&&isFixedMode())?p.price:(p.mrp||p.price))||0); let pd = (typeof isFixedMode==='function' && isFixedMode()) ? 0 : Number((window._printDisc||{})[id]||0); let rate = Math.round(mrp*(100-pd)/100);
     let amount = rate * qty;
     ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
     let nm = sr + '. ' + String(p.name||'').trim();
