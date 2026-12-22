@@ -2050,7 +2050,16 @@ dash();
 center('Thank You Visit Again!',19,28);
 let cv2=document.createElement('canvas'); cv2.width=W; cv2.height=y+10;
 cv2.getContext('2d').drawImage(cv,0,0);
-let bytes=await getLogoBytes(cv2.toDataURL('image/png'));
+let imgData=cv2.getContext('2d').getImageData(0,0,W,cv2.height).data;
+let bytesPerRow=W/8;
+let bytes=new Uint8Array(8+bytesPerRow*cv2.height);
+bytes.set([0x1D,0x76,0x30,0x00,bytesPerRow%256,Math.floor(bytesPerRow/256),cv2.height%256,Math.floor(cv2.height/256)],0);
+for(let yy=0;yy<cv2.height;yy++){
+for(let xx=0;xx<W;xx++){
+let p=(yy*W+xx)*4;
+if(imgData[p]<128) bytes[8+yy*bytesPerRow+Math.floor(xx/8)] |= (0x80>>(xx%8));
+}
+}
 if(bytes){
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
 for(let i=0;i<bytes.length;i+=200){
