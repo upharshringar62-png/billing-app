@@ -1779,7 +1779,7 @@ res(new Uint8Array(bytes));
     try{
       let img = new Image(); img.src = savedLogo;
       await new Promise(r=>{ img.onload=r; img.onerror=r; });
-      let lw = 140, lh = 140 * img.height / img.width;
+      let lw = 200, lh = 200 * img.height / img.width;
       ctx.drawImage(img, (W-lw)/2, y, lw, lh);
       y += lh + 8;
     }catch(e){}
