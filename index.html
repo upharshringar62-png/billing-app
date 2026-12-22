@@ -2073,19 +2073,27 @@ clone.onclick=function(){ openGuarantee(); };
 navBtn.replaceWith(clone);
 }
 </script>
- <script>
+<script>
 (function(){
-let footerBox=document.getElementById('billFooter');
+let footerBox=null;
+document.querySelectorAll('label').forEach(function(l){
+if(l.textContent.includes('Enter Bill Footer')){
+footerBox=l.parentElement.querySelector('textarea,input');
+}
+});
 if(!footerBox) return;
-let savedFooter=localStorage.getItem('upharBillFooter');
-if(savedFooter) footerBox.value=savedFooter;
+let saved=localStorage.getItem('upharBillFooter');
+if(saved) footerBox.value=saved;
 footerBox.addEventListener('input',function(){
 localStorage.setItem('upharBillFooter',footerBox.value);
 });
-setTimeout(function(){
+let tries=0;
+let timer=setInterval(function(){
+tries++;
 let s=localStorage.getItem('upharBillFooter');
-if(s) footerBox.value=s;
-},600);
+if(s && document.activeElement!==footerBox) footerBox.value=s;
+if(tries>10) clearInterval(timer);
+},500);
 })();
 </script>
 </body>
