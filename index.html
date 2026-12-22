@@ -2027,27 +2027,35 @@ let today=new Date();
 let till=new Date(today); till.setMonth(till.getMonth()+months);
 let fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 let validityText=months>=12?(months/12)+' Year':months+' Month';
-let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=520;
-let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,520); ctx.fillStyle='#000';
-let y=34;
+let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=760;
+let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,760); ctx.fillStyle='#000';
+let y=42;
 function center(t,size,gap){ ctx.textAlign='center'; ctx.font='bold '+size+'px Arial'; ctx.fillText(t,W/2,y); ctx.fillText(t,W/2,y); y+=gap; }
-function row(label,value){ ctx.textAlign='left'; ctx.font='bold 20px Arial'; ctx.fillText(label,4,y); ctx.fillText(label,4,y); ctx.fillText(': '+value,128,y); ctx.fillText(': '+value,128,y); y+=32; }
-function dash(){ ctx.textAlign='center'; ctx.font='bold 18px Arial'; ctx.fillText('--------------------------------',W/2,y); y+=28; }
-center('UPHAR SINGHAR & GIFTS',23,30);
-center('Bhagwati Cinema Road, Narkatiaganj',17,26);
-center('Mob. +917256050678',18,30);
-dash();
-center('GUARANTEE CARD',27,38);
-dash();
+function row(label,value){ ctx.textAlign='left'; ctx.font='bold 23px Arial'; ctx.fillText(label,8,y); ctx.fillText(label,8,y); ctx.fillText(': '+value,142,y); ctx.fillText(': '+value,142,y); y+=38; }
+function dash(){ ctx.textAlign='center'; ctx.font='bold 20px Arial'; ctx.fillText('--------------------------------',W/2,y); y+=30; }
+center('UPHAR SINGHAR',30,34);
+center('& GIFTS',30,36);
+center('Bhagwati Cinema Road, Narkatiaganj',18,26);
+center('Mob. +917256050678',20,32);
+ctx.fillStyle='#000'; ctx.fillRect(0,y-30,W,48);
+ctx.fillStyle='#fff'; center('GUARANTEE CARD',30,58);
+ctx.fillStyle='#000';
 row('Name',name);
 if(mob) row('Mob',mob);
 row('Product',product);
 row('MRP','Rs.'+mrp);
 row('Date',fmt(today));
-row('Validity',validityText);
-row('Valid Till',fmt(till));
+y+=4;
+ctx.lineWidth=3; ctx.strokeRect(8,y-28,W-16,86);
+center('Validity: '+validityText,26,34);
+center('Valid Till: '+fmt(till),24,44);
 dash();
-center('Thank You Visit Again!',19,28);
+center('Guarantee sirf colour / polish par hai.',17,24);
+center('Tutne ya kho jane par guarantee nahi.',17,32);
+ctx.textAlign='right'; ctx.font='bold 19px Arial';
+ctx.fillText('Signature',W-10,y+28); ctx.fillText('Signature',W-10,y+28);
+y+=62;
+center('Thank You Visit Again!',21,30);
 let cv2=document.createElement('canvas'); cv2.width=W; cv2.height=y+10;
 cv2.getContext('2d').drawImage(cv,0,0);
 let imgData=cv2.getContext('2d').getImageData(0,0,W,cv2.height).data;
@@ -2104,11 +2112,6 @@ if(s && document.activeElement!==footerBox) footerBox.value=s;
 if(tries>10) clearInterval(timer);
 },500);
 })();
-</script>
- <script>
-window.addEventListener('unhandledrejection',function(e){
-alert('Error: '+(e.reason && e.reason.message ? e.reason.message : e.reason));
-});
 </script>
 </body>
 </html>
