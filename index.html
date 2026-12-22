@@ -1995,5 +1995,72 @@ setInterval(function(){
   });
 },300);
 </script>
+ <button onclick="openGuarantee()" style="position:fixed;right:12px;bottom:84px;z-index:9999;background:#7c3aed;color:#fff;border:none;padding:12px 16px;border-radius:24px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.3)">Guarantee</button>
+<div id="guaranteeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;align-items:center;justify-content:center">
+<div style="background:#fff;width:88%;max-width:340px;border-radius:14px;padding:16px">
+<div style="font-weight:bold;font-size:18px;margin-bottom:10px">Guarantee Paper</div>
+<input id="gName" placeholder="Customer Name" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+<input id="gMob" placeholder="Mobile Number" type="tel" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+<input id="gProduct" placeholder="Product Name" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+<input id="gMrp" placeholder="MRP" type="number" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+<select id="gValidity" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
+<option value="3">3 Month</option>
+<option value="6" selected>6 Month</option>
+<option value="12">1 Year</option>
+<option value="24">2 Year</option>
+</select>
+<button onclick="printGuarantee()" style="width:100%;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:bold">PRINT</button>
+<button onclick="document.getElementById('guaranteeBox').style.display='none'" style="width:100%;padding:10px;background:#eee;border:none;border-radius:8px;margin-top:8px">Band Karo</button>
+</div>
+</div>
+<script>
+function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
+async function printGuarantee(){
+if(typeof btCharacteristic==='undefined' || !btCharacteristic){ alert('Pehle printer connect karo'); return; }
+let name=document.getElementById('gName').value.trim();
+let mob=document.getElementById('gMob').value.trim();
+let product=document.getElementById('gProduct').value.trim();
+let mrp=document.getElementById('gMrp').value.trim();
+let months=Number(document.getElementById('gValidity').value);
+if(!name||!product||!mrp){ alert('Name, Product aur MRP bharo'); return; }
+let today=new Date();
+let till=new Date(today); till.setMonth(till.getMonth()+months);
+let fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+let validityText=months>=12?(months/12)+' Year':months+' Month';
+let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=520;
+let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,520); ctx.fillStyle='#000';
+let y=34;
+function center(t,size,gap){ ctx.textAlign='center'; ctx.font='bold '+size+'px Arial'; ctx.fillText(t,W/2,y); ctx.fillText(t,W/2,y); y+=gap; }
+function row(label,value){ ctx.textAlign='left'; ctx.font='bold 20px Arial'; ctx.fillText(label,4,y); ctx.fillText(label,4,y); ctx.fillText(': '+value,128,y); ctx.fillText(': '+value,128,y); y+=32; }
+function dash(){ ctx.textAlign='center'; ctx.font='bold 18px Arial'; ctx.fillText('--------------------------------',W/2,y); y+=28; }
+center('UPHAR SINGHAR & GIFTS',23,30);
+center('Bhagwati Cinema Road, Narkatiaganj',17,26);
+center('Mob. +917256050678',18,30);
+dash();
+center('GUARANTEE CARD',27,38);
+dash();
+row('Name',name);
+if(mob) row('Mob',mob);
+row('Product',product);
+row('MRP','Rs.'+mrp);
+row('Date',fmt(today));
+row('Validity',validityText);
+row('Valid Till',fmt(till));
+dash();
+center('Thank You Visit Again!',19,28);
+let cv2=document.createElement('canvas'); cv2.width=W; cv2.height=y+10;
+cv2.getContext('2d').drawImage(cv,0,0);
+let bytes=await getLogoBytes(cv2.toDataURL('image/png'));
+if(bytes){
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
+for(let i=0;i<bytes.length;i+=200){
+await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+200));
+await new Promise(r=>setTimeout(r,15));
+}
+}
+try{ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,0x0A,0x1D,0x56,0x00])); }catch(e){}
+document.getElementById('guaranteeBox').style.display='none';
+}
+</script>
 </body>
 </html>
