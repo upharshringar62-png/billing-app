@@ -1730,18 +1730,21 @@ async function getLogoBytes(base64){
       x.drawImage(img,0,0,w,h);
       let d=x.getImageData(0,0,w,h).data;
       let bytes=[]; let xb=Math.ceil(w/8);
-      bytes.push(0x1D,0x76,0x30,0,xb&255,(xb>>8)&255,h&255,(h>>8)&255);
-      for(let yy=0;yy<h;yy++) for(let bx=0;bx<xb;bx++){
-        let byte=0;
-        for(let b=0;b<8;b++){
-          let xx=bx*8+b; if(xx>=w) continue;
-          let i=(yy*w+xx)*4;
-          let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-          if(g<160) byte|=(0x80>>b);
-        }
-        bytes.push(byte);
-      }
-      res(new Uint8Array(bytes));
+for(let y0=0;y0<h;y0+=128){
+  let bh=Math.min(128,h-y0);
+  bytes.push(0x1D,0x76,0x30,0,xb&255,(xb>>8)&255,bh&255,(bh>>8)&255);
+  for(let yy=y0;yy<y0+bh;yy++) for(let bx=0;bx<xb;bx++){
+    let byte=0;
+    for(let b=0;b<8;b++){
+      let xx=bx*8+b; if(xx>=w) continue;
+      let i=(yy*w+xx)*4;
+      let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      if(g<160) byte|=(0x80>>b);
+    }
+    bytes.push(byte);
+  }
+}
+res(new Uint8Array(bytes));
     };
     img.onerror=()=>res(null); img.src=base64;
   });
