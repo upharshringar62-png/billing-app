@@ -1835,9 +1835,10 @@ res(new Uint8Array(bytes));
   let bytes = await getLogoBytes(base64);
   if(bytes){
     await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
-    for(let i=0;i<bytes.length;i+=120){
-      await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+120));
-    }
+    for(let i=0;i<bytes.length;i+=100){
+  await btCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+100));
+  await new Promise(r=>setTimeout(r,40));
+}
   }
   try{
     await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x0A,0x0A,0x0A,0x1D,0x56,0x00]));
