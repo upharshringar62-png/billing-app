@@ -2096,5 +2096,10 @@ if(tries>10) clearInterval(timer);
 },500);
 })();
 </script>
+ <script>
+window.addEventListener('unhandledrejection',function(e){
+alert('Error: '+(e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+</script>
 </body>
 </html>
