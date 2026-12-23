@@ -1853,16 +1853,16 @@ res(new Uint8Array(bytes));
     let mrp = Number(((typeof isFixedMode==='function'&&isFixedMode())?p.price:(p.mrp||p.price))||0); let pd = (typeof isFixedMode==='function' && isFixedMode()) ? 0 : Number((window._printDisc||{})[id]||0); let rate = Math.round(mrp*(100-pd)/100);
     let amount = rate * qty;
     ctx.textAlign = 'left'; ctx.font = 'bold 19px Arial';
-    let nm = sr+'. '+String(p.name||'').replace(/\s+/g,' ').trim();
+ let nm = sr+'. '+String(p.name||'').replace(/\s+/g,' ').trim();
 ctx.font='bold 19px Arial';
-while(ctx.measureText(nm).width > W-8 && nm.length > 8){ nm = nm.slice(0,-1); }
-    ctx.fillText(nm, 4, y); ctx.fillText(nm, 4, y);
-    y += 24;
-if(pd>0){ ctx.textAlign='left'; ctx.font='bold 19px Arial'; ctx.fillText('   MRP '+mrp.toFixed(0),4,y); ctx.fillText('   MRP '+mrp.toFixed(0),4,y); }
-ctx.textAlign = 'right'; ctx.font = 'bold 19px Arial';
-let rr = qty+'    '+rate.toFixed(0)+'    '+amount.toFixed(0);
+while(ctx.measureText(nm).width > W-175 && nm.length > 8){ nm = nm.slice(0,-1); }
+ctx.textAlign='left'; ctx.fillText(nm, 4, y); ctx.fillText(nm, 4, y);
+let rr = qty+'   '+rate.toFixed(0)+'   '+amount.toFixed(0);
+ctx.textAlign='right'; ctx.font='bold 19px Arial';
 ctx.fillText(rr, W-4, y); ctx.fillText(rr, W-4, y);
-    ctx.textAlign = 'center'; y += 28; sr++;
+y += 26;
+if(pd>0){ ctx.textAlign='left'; ctx.font='bold 19px Arial'; ctx.fillText('   MRP '+mrp.toFixed(0), 4, y); ctx.fillText('   MRP '+mrp.toFixed(0), 4, y); y += 26; }
+ctx.textAlign='center'; sr++;
   });
   dash();
   leftRight('TOTAL ITEMS: ' + totalItems, 'QTY: ' + totalQty, 19, true);
