@@ -1834,10 +1834,11 @@ let fWords = String(fTxt).replace(/\s+/g,' ').trim().split(' ');
 let fLine = '';
 ctx.font = 'bold 19px Arial';
 fWords.forEach(w=>{
-  if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 19, true, 26); fLine = w; }
+   if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 20, true, 26); line(fLine.trim(), 20, true, 0); fLine = w; }
   else fLine += ' '+w;
 });
-if(fLine.trim()) line(fLine.trim(), 19, true, 26);
+
+ if(fLine.trim()){ line(fLine.trim(), 20, true, 26); line(fLine.trim(), 20, true, 0); }
 line('Thank You Visit Again!', 19, true, 28);
 y += 25; 
 
@@ -1873,6 +1874,8 @@ await btCharacteristic.writeValueWithoutResponse(qstore.slice(i,i+120));
 await new Promise(r=>setTimeout(r,30));
 }
 await new Promise(r=>setTimeout(r,80));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x45,0x00,0x1B,0x47,0x00]));
+await new Promise(r=>setTimeout(r,300));
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x01]));
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x51,0x30]));
 await new Promise(r=>setTimeout(r,50));
