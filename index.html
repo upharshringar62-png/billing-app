@@ -654,6 +654,48 @@ let data=enc.encode(t);
       // Wapas Bold ON - taaki neeche ka text halka na ho
       await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x45,0x01, 0x1B,0x47,0x01]));
     }catch(qrE){ console.log('QR native fail', qrE); }
+     try{
+let custNameEl=document.querySelector('input[placeholder*="Customer"],input[placeholder*="customer"]');
+let custMobEl=document.querySelector('input[placeholder*="Mobile"],input[placeholder*="mobile"]');
+let saleItems=Object.keys(cart).map(id=>{
+const p=products.find(x=>String(x.id)===String(id));
+if(!p) return null;
+let qty=Number(cart[id])||0;
+let pd2=Number((window._printDisc||{})[id]||0);
+let mrp2=Number(p.mrp||p.price)||0;
+let rate2=pd2>0?Math.round(mrp2*(100-pd2)/100):(Number(p.price)||0);
+return { id:p.id, name:p.name, price:rate2, qty:qty, amount:Number((rate2*qty).toFixed(2)) };
+}).filter(Boolean);
+let sale={
+id: Date.now(),
+billNo: Number(billNo),
+customer: custNameEl && custNameEl.value ? custNameEl.value : 'Customer',
+mob: custMobEl ? custMobEl.value : '',
+payment: selectedPaymentMode,
+due: selectedPaymentMode==='DUE' ? Number(subtotal.toFixed(2)) : 0,
+paid: selectedPaymentMode==='DUE' ? 0 : Number(subtotal.toFixed(2)),
+total: Number(subtotal.toFixed(2)),
+totalItems: saleItems.length,
+totalQty: saleItems.reduce((s,i)=>s+i.qty,0),
+items: saleItems,
+createdAt: Date.now()
+};
+let sales=JSON.parse(localStorage.getItem('sales')||'[]');
+if(!Array.isArray(sales)) sales=[];
+sales.unshift(sale);
+localStorage.setItem('sales',JSON.stringify(sales));
+window.sales=sales;
+if(window.renderSalesReport) window.renderSalesReport();
+if(window.refreshAllReports) window.refreshAllReports();
+if(window.firebaseSaveSale){
+try{ await window.firebaseSaveSale(sale); }catch(firebaseErr){ console.error('Sale Firebase save error:',firebaseErr); }
+}
+let nextNo=Number(billNo)+1;
+localStorage.setItem('lastBillNo',nextNo);
+if(document.getElementById('billNoInput')) document.getElementById('billNoInput').value=nextNo;
+if(document.getElementById('billNoDisplay')) document.getElementById('billNoDisplay').innerText=nextNo;
+closePreview();
+}catch(saveE){ alert('Sale save error: '+saveE.message); }
 
         let foot=enc.encode("\nSCAN TO PAY\n\n\n");
         await btCharacteristic.writeValueWithoutResponse(foot);
