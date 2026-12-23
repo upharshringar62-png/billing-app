@@ -1871,9 +1871,17 @@ ctx.textAlign='center'; sr++;
   line('GRAND TOTAL', 24, true, 30);
   line('Rs.' + subtotal.toFixed(0), 28, true, 34);
   dash();
-  let fTxt = document.getElementById('billFooter') ? document.getElementById('billFooter').value : '';
-  line(fTxt ? fTxt : 'Thank You Visit Again!', 19, true, 28);
-  y += 25;
+ let fTxt = localStorage.getItem('upharBillFooter') || (document.getElementById('billFooter') ? document.getElementById('billFooter').value : '') || 'Sold goods will not be returned, only exchanged within 5 days.';
+let fWords = String(fTxt).replace(/\s+/g,' ').trim().split(' ');
+let fLine = '';
+ctx.font = 'bold 19px Arial';
+fWords.forEach(w=>{
+  if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 19, true, 26); fLine = w; }
+  else fLine += ' '+w;
+});
+if(fLine.trim()) line(fLine.trim(), 19, true, 26);
+line('Thank You Visit Again!', 19, true, 28);
+y += 25; 
 
   let cv2 = document.createElement('canvas');
   cv2.width = W; cv2.height = y + 10;
