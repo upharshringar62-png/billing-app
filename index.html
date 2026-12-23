@@ -1883,6 +1883,7 @@ await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x45,0x01,
 await btCharacteristic.writeValueWithoutResponse(qrEnc.encode("\nSCAN TO PAY\nRs."+qrAmt+"\n"));
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1B,0x61,0x00]));
 }catch(qrE){ console.log('QR fail', qrE); }
+ closePreview();
  try{
 let custNameEl=document.querySelector('input[placeholder*="Customer"],input[placeholder*="customer"]');
 let custMobEl=document.querySelector('input[placeholder*="Mobile"],input[placeholder*="mobile"]');
