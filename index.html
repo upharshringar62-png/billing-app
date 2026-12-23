@@ -166,8 +166,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
   <input id="discountPercent" type="number" placeholder="Discount" class="flex-1 h-9 rounded-full px-4 text-[12px] border outline-none" oninput="if(window.updatePreview)updatePreview();if(window.renderPreview)renderPreview()">
 </div>
 <div class="flex gap-4 mt-2 text-[12px] font-bold">
-  <label><input type="radio" name="discType" value="percent" checked> Percentage(%)</label>
-  <label><input type="radio" name="discType" value="fixed"> Fixed</label>
+  <label><input type="radio" name="discType" value="percent" > Percentage(%)</label>
+  <label><input type="radio" name="discType" value="fixed" checked> Fixed</label>
 </div> 
 </div>
 <div class="p-3 border-b bg-[#f0f2ff]"><div class="text-[11px] font-bold mb-2">Payment Mode</div><div class="grid grid-cols-3 gap-2"><button onclick="setPayMode('CASH')" id="btnCASH" class="payBtn border-2 border-[#2e3a8e] bg-[#eef0ff] rounded-xl py-2.5 font-bold text-[11px]">💵 CASH</button><button onclick="setPayMode('ONLINE')" id="btnONLINE" class="payBtn border-2 border-gray-200 rounded-xl py-2.5 font-bold text-[11px]">📱 ONLINE</button><button onclick="setPayMode('DUE')"id="btnDUE" class="payBtn border-2 border-gray-200 [#2e3ae8] bg-[#eef0ff] rounded-xl py-2.5 font-bold text-[11px]">📋 DUE</button></div></div>
@@ -181,13 +181,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
 // DATA
  function calcDiscount(subtotal){
   let v = parseFloat(document.getElementById('discountPercent')?.value)||0;
-  let type = document.querySelector('input[name="discType"]:checked')?.value || 'percent';
+  let type = document.querySelector('input[name="discType"]:checked')?.value || 'fixed';
   if(type=='fixed') return Math.min(v, subtotal);
   return subtotal * v / 100;
 }
 function discLabel(subtotal){
   let v = parseFloat(document.getElementById('discountPercent')?.value)||0;
-  let type = document.querySelector('input[name="discType"]:checked')?.value || 'percent';
+  let type = document.querySelector('input[name="discType"]:checked')?.value || 'fixed';
   if(!v) return '';
   return type=='fixed' ? `Discount: -₹${v}` : `Discount:(${v}%) -₹${Math.round(calcDiscount(subtotal))}`;
 }
