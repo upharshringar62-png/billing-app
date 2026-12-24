@@ -125,7 +125,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
   <button onclick="switchTab('BILL')" class="flex-1 flex flex-col items-center text-[#2e3ae8]"><span class="text-[18px]">📄</span><span class="text-[10px] font-bold">NEW BILL</span></button>
   <button onclick="switchTab('REPORT')" class="flex-1 flex flex-col items-center text-gray-400"><span class="text-[18px]">📊</span><span class="text-[10px]">REPORT</span></button>
   <div class="flex-1 flex justify-center"><button id="addProductFab" class="w-14 h-14 bg-[#2e3ae8] text-white rounded-full flex flex-col items-center justify-center shadow-lg -mt-6"><span class="text-[20px]">+</span><span class="text-[8px]">Product Add +</span></button></div>
-  <button onclick="switchTab('GUARANTEE')" class="flex-1 flex flex-col items-center text-gray-400"><span class="text-[18px]">📜</span><span class="text-[10px]">GUARANTEE</span></button>
+  <button onclick="openGuarantee()" class="flex-1 flex flex-col items-center text-gray-400"><span class="text-[18px]">📜</span><span class="text-[10px]">GUARANTEE</span></button>
   <button onclick="switchTab('SETTINGS')" class="flex-1 flex flex-col items-center text-gray-400"><span class="text-[18px]">⚙️</span><span class="text-[10px]">SETTINGS</span></button>
 </nav>
 <div id="drawerOverlay" class="fixed inset-0 bg-black/30 z-30 hidden"></div>
@@ -2053,7 +2053,6 @@ setInterval(function(){
   });
 },300);
 </script>
- <button onclick="openGuarantee()" style="position:fixed;right:12px;bottom:84px;z-index:9999;background:#7c3aed;color:#fff;border:none;padding:12px 16px;border-radius:24px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.3)">Guarantee</button>
 <div id="guaranteeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;align-items:center;justify-content:center">
 <div style="background:#fff;width:88%;max-width:340px;border-radius:14px;padding:16px">
 <div style="font-weight:bold;font-size:18px;margin-bottom:10px">Guarantee Paper</div>
