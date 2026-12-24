@@ -1835,11 +1835,11 @@ let fWords = String(fTxt).replace(/\s+/g,' ').trim().split(' ');
 let fLine = '';
 ctx.font = 'bold 19px Arial';
 fWords.forEach(w=>{
-   if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 20, true, 26); line(fLine.trim(), 20, true, 0); fLine = w; }
+   if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 20, true, 26); fLine = w; }
   else fLine += ' '+w;
 });
 
- if(fLine.trim()){ line(fLine.trim(), 20, true, 26); line(fLine.trim(), 20, true, 0); }
+ if(fLine.trim()){ line(fLine.trim(), 20, true, 26); }
 line('Thank You Visit Again!', 19, true, 28);
 y += 25; 
 
