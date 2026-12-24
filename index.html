@@ -1862,7 +1862,7 @@ let qrAmt = Math.round(subtotal);
 let qrData2 = 'upi://pay?pa='+qrUpiId+'&pn=UPHAR SINGHAR&am='+qrAmt+'&cu=INR';
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x04,0x00,0x31,0x41,0x32,0x00]));
 await new Promise(r=>setTimeout(r,50));
-await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x07]));
+await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x43,0x05]));
 await new Promise(r=>setTimeout(r,50));
 await btCharacteristic.writeValueWithoutResponse(new Uint8Array([0x1D,0x28,0x6B,0x03,0x00,0x31,0x45,0x30]));
 await new Promise(r=>setTimeout(r,50));
