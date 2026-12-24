@@ -2070,10 +2070,12 @@ setInterval(function(){
 </select>
 <button onclick="printGuarantee()" style="width:100%;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:bold">PRINT</button>
 <button onclick="document.getElementById('guaranteeBox').style.display='none'" style="width:100%;padding:10px;background:#eee;border:none;border-radius:8px;margin-top:8px">Band Karo</button>
+ <button onclick="showGuaranteeList()" style="width:100%;padding:10px;margin-top:8px;background:#111827;color:#fff;border:none;border-radius:8px">Guarantee List / Search</button>
 </div>
 </div>
 <script>
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
+ function showGuaranteeList(){let q=prompt('Mobile ya Bill No. likho, khali chhodo to sab dikhega');if(q===null)return;let arr=JSON.parse(localStorage.getItem('guarantees')||'[]');let f=arr.filter(function(x){return !q||String(x.mob).indexOf(q)>-1||String(x.billNo)==q;});if(!f.length){alert('Koi guarantee nahi mili');return;}alert(f.slice(-20).reverse().map(function(x){return 'Bill '+x.billNo+' | '+x.name+'\n'+x.mob+' | '+x.product+' Rs.'+x.mrp+'\nDate: '+x.date+'  Valid Till: '+x.till;}).join('\n\n'));}
 async function printGuarantee(){
 if(typeof btCharacteristic==='undefined' || !btCharacteristic){ alert('Pehle printer connect karo'); return; }
  let billNo=document.getElementById('gBillNo').value.trim();
@@ -2087,6 +2089,7 @@ let today=new Date();
 let till=new Date(today); till.setMonth(till.getMonth()+months);
 let fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 let validityText=months>=12?(months/12)+' Year':months+' Month';
+ try{let arr=JSON.parse(localStorage.getItem('guarantees')||'[]');arr.push({billNo:billNo,name:name,mob:mob,product:product,mrp:mrp,date:fmt(today),till:fmt(till)});localStorage.setItem('guarantees',JSON.stringify(arr));}catch(e){}
 let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=760;
 let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,760); ctx.fillStyle='#000';
 let y=42;
