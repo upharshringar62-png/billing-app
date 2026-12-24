@@ -2057,6 +2057,7 @@ setInterval(function(){
 <div id="guaranteeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;align-items:center;justify-content:center">
 <div style="background:#fff;width:88%;max-width:340px;border-radius:14px;padding:16px">
 <div style="font-weight:bold;font-size:18px;margin-bottom:10px">Guarantee Paper</div>
+ <input id="gBillNo" placeholder="Bill No." type="number" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
 <input id="gName" placeholder="Customer Name" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
 <input id="gMob" placeholder="Mobile Number" type="tel" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
 <input id="gProduct" placeholder="Product Name" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box">
@@ -2075,6 +2076,7 @@ setInterval(function(){
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
 async function printGuarantee(){
 if(typeof btCharacteristic==='undefined' || !btCharacteristic){ alert('Pehle printer connect karo'); return; }
+ let billNo=document.getElementById('gBillNo').value.trim();
 let name=document.getElementById('gName').value.trim();
 let mob=document.getElementById('gMob').value.trim();
 let product=document.getElementById('gProduct').value.trim();
