@@ -324,7 +324,7 @@ function setPayMode(mode){
 }
 function handlePreview(){ renderPreview(); document.getElementById('previewModal').classList.remove('hidden'); document.getElementById('previewModal').classList.add('flex'); }
  
-function closePreview(){ var m=document.getElementById('previewModal'); m.classList.add('hidden'); m.classList.remove('flex');
+function closePreview(){ var m=document.getElementById('previewModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 function switchTab(tab){ if(tab==='SETTINGS'){ document.getElementById('settingsPage')?.classList.remove('hidden'); } else if(tab==='BILL'){ document.getElementById('settingsPage')?.classList.add('hidden'); closeDrawer(); } else { alert(tab+' - Coming Soon'); } }
 function openDrawer(){ 
   var d=document.getElementById('leftDrawer'); 
