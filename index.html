@@ -1834,14 +1834,14 @@ ctx.textAlign='center'; sr++;
  let fTxt = localStorage.getItem('upharBillFooter') || (document.getElementById('billFooter') ? document.getElementById('billFooter').value : '') || 'Sold goods will not be returned, only exchanged within 5 days.';
 let fWords = String(fTxt).replace(/\s+/g,' ').trim().split(' ');
 let fLine = '';
-ctx.font = 'bold 19px Arial';
+ctx.font = 'bold 22px Arial';
 fWords.forEach(w=>{
-   if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 20, true, 26); fLine = w; }
+   if(ctx.measureText(fLine+' '+w).width > W-10){ line(fLine.trim(), 22, true, 28); fLine = w; }
   else fLine += ' '+w;
 });
 
- if(fLine.trim()){ line(fLine.trim(), 20, true, 26); }
-line('Thank You Visit Again!', 19, true, 28);
+ if(fLine.trim()){ line(fLine.trim(), 22, true, 28); }
+line('Thank You Visit Again!', 22, true, 30);
 y += 25; 
 
   let cv2 = document.createElement('canvas');
