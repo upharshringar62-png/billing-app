@@ -2071,10 +2071,12 @@ setInterval(function(){
 <button onclick="printGuarantee()" style="width:100%;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:bold">PRINT</button>
 <button onclick="document.getElementById('guaranteeBox').style.display='none'" style="width:100%;padding:10px;background:#eee;border:none;border-radius:8px;margin-top:8px">🔙 Back</button>
  <button onclick="showGuaranteeList()" style="width:100%;padding:10px;margin-top:8px;background:#111827;color:#fff;border:none;border-radius:8px">Guarantee List / Search</button>
+ <button onclick="shareGuaranteeWhatsApp()" style="width:100%;padding:10px;margin-top:8px;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:bold">WhatsApp pe Bhejo</button>
 </div>
 </div>
 <script>
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
+ function shareGuaranteeWhatsApp(){let mob=document.getElementById('gMob').value.trim().replace(/\D/g,'').slice(-10);if(mob.length<10){alert('Pehle sahi Mobile No. bharo');return;}let txt='*UPHAR Shringar & Gifts*\n📜 *Guarantee Card*\nBill No: '+document.getElementById('gBillNo').value+'\nName: '+document.getElementById('gName').value+'\nProduct: '+document.getElementById('gProduct').value+'\nMRP: Rs.'+document.getElementById('gMrp').value+'\nValidity: '+document.getElementById('gValidity').value+' Month\nGuarantee only for colour/polish fading. Not for white/black, rust, old look or breakage.';window.open('https://wa.me/91'+mob+'?text='+encodeURIComponent(txt),'_blank');}
 let _openGuarantee=openGuarantee; openGuarantee=function(){_openGuarantee();document.getElementById('gBillNo').value=parseInt(localStorage.getItem('gBillCounter')||'0')+1;}; 
  function showGuaranteeList(){
 let old=document.getElementById('guaranteeReportPage'); if(old) old.remove();
