@@ -2075,6 +2075,7 @@ setInterval(function(){
 </div>
 <script>
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
+let _openGuarantee=openGuarantee; openGuarantee=function(){_openGuarantee();document.getElementById('gBillNo').value=parseInt(localStorage.getItem('gBillCounter')||'0')+1;}; 
  function showGuaranteeList(){
 let old=document.getElementById('guaranteeReportPage'); if(old) old.remove();
 let d=document.createElement('div'); d.id='guaranteeReportPage';
@@ -2103,7 +2104,7 @@ let today=new Date();
 let till=new Date(today); till.setMonth(till.getMonth()+months);
 let fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 let validityText=months>=12?(months/12)+' Year':months+' Month';
- try{let arr=JSON.parse(localStorage.getItem('guarantees')||'[]');arr.push({billNo:billNo,name:name,mob:mob,product:product,mrp:mrp,date:fmt(today),till:fmt(till)});localStorage.setItem('guarantees',JSON.stringify(arr));}catch(e){}
+ try{let arr=JSON.parse(localStorage.getItem('guarantees')||'[]');arr.push({billNo:billNo,name:name,mob:mob,product:product,mrp:mrp,date:fmt(today),till:fmt(till)});localStorage.setItem('guarantees',JSON.stringify(arr));localStorage.setItem('gBillCounter',billNo);}catch(e){}
 let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=760;
 let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,760); ctx.fillStyle='#000';
 let y=42;
@@ -2127,11 +2128,8 @@ ctx.lineWidth=3; ctx.strokeRect(8,y-28,W-16,86);
 center('Validity: '+validityText,26,34);
 center('Valid Till: '+fmt(till),24,44);
 dash();
-center('Guarantee sirf colour / polish par hai.',17,24);
-center('Tutne ya kho jane par guarantee nahi.',17,32);
-ctx.textAlign='right'; ctx.font='bold 19px Arial';
-ctx.fillText('Signature',W-10,y+28); ctx.fillText('Signature',W-10,y+28);
-y+=62;
+center('Guarantee sirf colour/polish jane par hai.',18,26);
+center('White/black, jang, purana ya tutne par nahi.',18,34);
 center('Thank You Visit Again!',21,30);
 let cv2=document.createElement('canvas'); cv2.width=W; cv2.height=y+10;
 cv2.getContext('2d').drawImage(cv,0,0);
