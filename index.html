@@ -161,6 +161,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
    <div class="p-3 border-b space-y-2 bg-[#f6f7ff]">
   <input id="custName" placeholder="Customer Name" class="w-full h-9 rounded-full px-4 text-[12px] border outline-none"> 
   <input id="custMobile" placeholder="Mobile No" type="number" class="w-full h-9 rounded-full px-4 text-[12px] border outline-none">
+    <button onclick="shareBillWhatsApp()" style="width:100%;padding:10px;margin-top:8px;background:#25D366;color:#fff;border:none;border-radius:999px;font-weight:bold">WhatsApp pe Bill Bhejo</button>
    <div class="flex items-center gap-2 mt-2">
   <span class="text-[12px] font-bold">Discount</span>
   <input id="discountPercent" type="number" placeholder="Discount" class="flex-1 h-9 rounded-full px-4 text-[12px] border outline-none" oninput="if(window.updatePreview)updatePreview();if(window.renderPreview)renderPreview()">
@@ -2076,6 +2077,7 @@ setInterval(function(){
 </div>
 <script>
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
+function shareBillWhatsApp(){let mob=document.getElementById('custMobile').value.trim().replace(/\D/g,'').slice(-10);if(mob.length<10){alert('Pehle sahi Mobile No. bharo');return;}let name=document.getElementById('custName').value.trim();let items=document.getElementById('previewList').innerText.split('\n').filter(function(x){x=x.trim();return x&&x!='-'&&x!='+'&&!/^\d+$/.test(x);}).join('\n');let m=document.getElementById('previewModal').innerText.match(/Total\s*₹([\d.]+)/);let total=m?m[1]:'';let txt='*UPHAR Shringar & Gifts*\n🧾 *Bill No: '+savedBillNo+'*\n'+(name?'Name: '+name+'\n':'')+'----------------\n'+items+'\n----------------\n*Total: Rs.'+total+'*\nThank You Visit Again!';window.open('https://wa.me/91'+mob+'?text='+encodeURIComponent(txt),'_blank');} 
  function shareGuaranteeWhatsApp(){let mob=document.getElementById('gMob').value.trim().replace(/\D/g,'').slice(-10);if(mob.length<10){alert('Pehle sahi Mobile No. bharo');return;}let txt='*UPHAR Shringar & Gifts*\n📜 *Guarantee Card*\nBill No: '+document.getElementById('gBillNo').value+'\nName: '+document.getElementById('gName').value+'\nProduct: '+document.getElementById('gProduct').value+'\nMRP: Rs.'+document.getElementById('gMrp').value+'\nValidity: '+document.getElementById('gValidity').value+' Month\nGuarantee only for colour/polish fading. Not for white/black, rust, old look or breakage.';window.open('https://wa.me/91'+mob+'?text='+encodeURIComponent(txt),'_blank');}
 let _openGuarantee=openGuarantee; openGuarantee=function(){_openGuarantee();document.getElementById('gBillNo').value=parseInt(localStorage.getItem('gBillCounter')||'0')+1;}; 
  function showGuaranteeList(){
