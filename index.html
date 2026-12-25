@@ -2075,7 +2075,21 @@ setInterval(function(){
 </div>
 <script>
 function openGuarantee(){ document.getElementById('guaranteeBox').style.display='flex'; }
- function showGuaranteeList(){let q=prompt('Mobile ya Bill No. likho, khali chhodo to sab dikhega');if(q===null)return;let arr=JSON.parse(localStorage.getItem('guarantees')||'[]');let f=arr.filter(function(x){return !q||String(x.mob).indexOf(q)>-1||String(x.billNo)==q;});if(!f.length){alert('Koi guarantee nahi mili');return;}alert(f.slice(-20).reverse().map(function(x){return 'Bill '+x.billNo+' | '+x.name+'\n'+x.mob+' | '+x.product+' Rs.'+x.mrp+'\nDate: '+x.date+'  Valid Till: '+x.till;}).join('\n\n'));}
+ function showGuaranteeList(){
+let old=document.getElementById('guaranteeReportPage'); if(old) old.remove();
+let d=document.createElement('div'); d.id='guaranteeReportPage';
+d.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto';
+d.innerHTML='<div style="background:#2e3ae8;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">📜 Guarantee Report</b><button onclick="document.getElementById(\'guaranteeReportPage\').remove()" style="background:#fff;border:none;width:44px;height:44px;border-radius:8px;font-size:20px">X</button></div>'
++'<div style="padding:10px"><input id="gSearch" placeholder="🔍 Bill No. / Mobile / Name search karo" oninput="renderGuaranteeRows(this.value)" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box"></div>'
++'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="background:#6d5df6;color:#fff"><th style="padding:10px;border:1px solid #ccc">Bill NO</th><th style="padding:10px;border:1px solid #ccc">Customer / Product</th><th style="padding:10px;border:1px solid #ccc">Date</th><th style="padding:10px;border:1px solid #ccc">MRP</th><th style="padding:10px;border:1px solid #ccc">Valid Till</th></tr></thead><tbody id="gRows"></tbody></table></div>';
+document.body.appendChild(d); renderGuaranteeRows('');
+}
+function renderGuaranteeRows(q){
+q=(q||'').toLowerCase();
+let arr=JSON.parse(localStorage.getItem('guarantees')||'[]').slice().reverse();
+let f=arr.filter(function(x){return !q||String(x.billNo).indexOf(q)>-1||String(x.mob).indexOf(q)>-1||String(x.name).toLowerCase().indexOf(q)>-1||String(x.product).toLowerCase().indexOf(q)>-1;});
+document.getElementById('gRows').innerHTML=f.length?f.map(function(x,i){return '<tr style="background:'+(i%2?'#eef0ff':'#fff')+'"><td style="padding:10px;border:1px solid #ccc;text-align:center">'+x.billNo+'</td><td style="padding:10px;border:1px solid #ccc"><b>'+x.name+'</b><br>'+x.mob+'<br>'+x.product+'</td><td style="padding:10px;border:1px solid #ccc;text-align:center">'+x.date+'</td><td style="padding:10px;border:1px solid #ccc;text-align:center"><b>₹'+x.mrp+'</b></td><td style="padding:10px;border:1px solid #ccc;text-align:center">'+x.till+'</td></tr>';}).join(''):'<tr><td colspan="5" style="padding:20px;text-align:center">Koi guarantee nahi mili</td></tr>';
+}
 async function printGuarantee(){
 if(typeof btCharacteristic==='undefined' || !btCharacteristic){ alert('Pehle printer connect karo'); return; }
  let billNo=document.getElementById('gBillNo').value.trim();
