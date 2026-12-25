@@ -2111,13 +2111,14 @@ let y=42;
 function center(t,size,gap){ ctx.textAlign='center'; ctx.font='bold '+size+'px Arial'; ctx.fillText(t,W/2,y); ctx.fillText(t,W/2,y); y+=gap; }
 function row(label,value){ ctx.textAlign='left'; ctx.font='bold 23px Arial'; ctx.fillText(label,8,y); ctx.fillText(label,8,y); ctx.fillText(': '+value,142,y); ctx.fillText(': '+value,142,y); y+=38; }
 function dash(){ ctx.textAlign='center'; ctx.font='bold 20px Arial'; ctx.fillText('--------------------------------',W/2,y); y+=30; }
-center('UPHAR SINGHAR',30,34);
-center('& GIFTS',30,36);
+center('UPHAR',38,40);
+center('Shringar & Gifts',30,38);
 center('Bhagwati Cinema Road, Narkatiaganj',18,26);
 center('Mob. +917256050678',20,32);
 ctx.fillStyle='#000'; ctx.fillRect(0,y-30,W,48);
 ctx.fillStyle='#fff'; center('GUARANTEE CARD',30,58);
 ctx.fillStyle='#000';
+ if(billNo) row('Bill No',billNo);
 row('Name',name);
 if(mob) row('Mob',mob);
 row('Product',product);
@@ -2128,8 +2129,9 @@ ctx.lineWidth=3; ctx.strokeRect(8,y-28,W-16,86);
 center('Validity: '+validityText,26,34);
 center('Valid Till: '+fmt(till),24,44);
 dash();
-center('Guarantee sirf colour/polish jane par hai.',18,26);
-center('White/black, jang, purana ya tutne par nahi.',18,34);
+center('Guarantee only for colour/polish',20,28);
+center('fading. Not for white/black, rust,',20,28);
+center('old look or breakage.',20,36);
 center('Thank You Visit Again!',21,30);
 let cv2=document.createElement('canvas'); cv2.width=W; cv2.height=y+10;
 cv2.getContext('2d').drawImage(cv,0,0);
