@@ -1802,7 +1802,10 @@ res(new Uint8Array(bytes));
   dash();
   ctx.textAlign = 'left'; ctx.font = 'bold 18px Arial';
   ctx.fillText('ITEM', 4, y); ctx.fillText('ITEM', 4, y);
-  ctx.textAlign = 'right'; ctx.fillText('QTY RATE AMT', W-4, y); ctx.fillText('QTY RATE AMT', W-4, y);
+ctx.textAlign='right';
+ctx.fillText('QTY',W-115,y); ctx.fillText('QTY',W-115,y);
+ctx.fillText('RATE',W-55,y); ctx.fillText('RATE',W-55,y);
+ctx.fillText('AMT',W-4,y); ctx.fillText('AMT',W-4,y);  
   ctx.textAlign = 'center'; y += 26; dash();
 
   let sr = 1;
@@ -1817,9 +1820,10 @@ res(new Uint8Array(bytes));
 ctx.font='bold 19px Arial';
 while(ctx.measureText(nm).width > W-175 && nm.length > 8){ nm = nm.slice(0,-1); }
 ctx.textAlign='left'; ctx.fillText(nm, 4, y); ctx.fillText(nm, 4, y);
-let rr = qty+'   '+rate.toFixed(0)+'   '+amount.toFixed(0);
 ctx.textAlign='right'; ctx.font='bold 19px Arial';
-ctx.fillText(rr, W-4, y); ctx.fillText(rr, W-4, y);
+ctx.fillText(qty,W-115,y); ctx.fillText(qty,W-115,y);
+ctx.fillText(rate.toFixed(0),W-55,y); ctx.fillText(rate.toFixed(0),W-55,y);
+ctx.fillText(amount.toFixed(0),W-4,y); ctx.fillText(amount.toFixed(0),W-4,y);
 y += 26;
 if(pd>0){ ctx.textAlign='left'; ctx.font='bold 19px Arial'; ctx.fillText('   MRP '+mrp.toFixed(0), 4, y); ctx.fillText('   MRP '+mrp.toFixed(0), 4, y); y += 26; }
 ctx.textAlign='center'; sr++;
