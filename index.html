@@ -1211,6 +1211,7 @@ function renderSalesReport(){
     <th style="padding:10px;border:1px solid #ccc;">GRAND TOTAL</th>
     <th style="padding:10px;border:1px solid #ccc;">Type</th>
     <th style="padding:10px;border:1px solid #ccc;">Reprint</th>
+    <th style="padding:10px;border:1px solid #ccc;">WhatsApp</th>
     <th style="padding:10px;border:1px solid #ccc;">Delete</th>
     <th style="padding:10px;border:1px solid #ccc;">Edit</th>
   </tr>`;
@@ -1229,6 +1230,7 @@ function renderSalesReport(){
       <td style="padding:8px;border:1px solid #ccc;text-align:center;font-weight:bold;">${Number(total).toFixed(1)}</td>
       <td style="padding:8px;border:1px solid #ccc;text-align:center;">${type}</td>
       <td style="padding:8px;border:1px solid #ccc;text-align:center;"><button onclick="reprintSale('${b.billNo||b.id}')" style="font-size:20px;">🖨️</button></td>
+      <td style="padding:8px;border:1px solid #ccc;text-align:center;"><button onclick="whatsappOldBill('${b.billNo||b.id}')" style="background:#25D366;color:white;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;">WhatsApp</button></td>
       <td style="padding:8px;border:1px solid #ccc;text-align:center;"><button onclick="deleteSaleBill('${b.billNo||b.id}')" style="font-size:20px;">🗑️</button></td>
       <td style="padding:8px;border:1px solid #ccc;text-align:center;"><button onclick="editSaleBill('${b.billNo||b.id}')" style="font-size:18px;">✏️</button></td>
     </tr>`;
@@ -1236,7 +1238,18 @@ function renderSalesReport(){
   html+=`</table></div>`;
   c.innerHTML=html;
 }
-
+function whatsappOldBill(id){
+let b=null;
+try{ b=getAllSales().find(x=>String(x.billNo)==String(id)||String(x.id)==String(id)); }catch(e){}
+if(!b) return alert('Bill nahi mila');
+let mob=String(b.mob||b.mobile||'').replace(/\D/g,'');
+if(mob.length==10) mob='91'+mob;
+if(!mob) return alert('Is bill me mobile number nahi hai');
+let lines=(b.items||[]).map((it,i)=> (i+1)+'. '+it.name+'  '+it.qty+' x Rs.'+it.price+' = Rs.'+(it.amount||it.price*it.qty));
+let msg='*UPHAR Shringar & Gifts*\nBill No: '+(b.billNo||'-')+'\nDate: '+(b.date||'')+'\nCustomer: '+(b.customer||'Customer')+'\n-----------------\n'+lines.join('\n')+'\n-----------------\n*Total: Rs.'+(b.total||b.grandTotal||0)+'*'+(Number(b.due)>0?'\nDue: Rs.'+b.due:'')+'\nThank You Visit Again!';
+window.open('https://wa.me/'+mob+'?text='+encodeURIComponent(msg),'_blank');
+}
+window.whatsappOldBill=whatsappOldBill;
 function deleteSaleBill(id){
   if(!confirm('Delete kar du?')) return;
   let sales = JSON.parse(localStorage.getItem('sales')||'[]');
