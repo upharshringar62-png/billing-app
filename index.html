@@ -256,10 +256,12 @@ function renderCategories(){
     card.className = `product-card bg-white rounded-xl p-2 flex flex-col relative ${isSelected?'product-selected':''}`;
     if(isSelected){ card.style.background='#b6f7b6'; card.style.border='2px solid #00c853'; }
     card.innerHTML = `<div class="flex justify-between w-full mb-1"><div class="border border-dashed rounded-lg px-2 py-1 text-[12px] font-bold bg-white">₹ ${p.price}.0</div><div class="border border-dashed rounded-lg px-2 py-1 text-[12px] font-bold bg-white min-w-[30px] text-center">${qty}</div></div><div class="w-full h-[110px] bg-[#f6f7ff] rounded-lg flex items-center justify-center overflow-hidden">${p.img? `<img src="${p.img}" class="w-full h-full object-cover">` : `🖼️`}</div><div class="mt-2 text-[13px] font-bold text-center min-h-[32px]">${p.name}</div><div class="flex justify-between items-center w-full mt-2"><button onclick="event.stopPropagation(); showActionModal('${p.id}')" class="text-[20px]">⋮</button>${isSelected? `<button onclick="event.stopPropagation(); decQty('${p.id}')" class="w-6 h-6 border border-black rounded flex items-center justify-center bg-white">✕</button>` : ``}</div>`;
-   if(p.stock!==undefined && p.stock!==null && Number(p.stock)<=5){
+   if(p.stock!==undefined && p.stock!==null){
+  let exp=p.expiry?'<br>📅 Exp: '+p.expiry.split('-').reverse().join('-'):'';
+  let low=Number(p.stock)<=5;
   card.insertAdjacentHTML('beforeend',
-  `<div style="background:${Number(p.stock)==0?'#000':'#e53935'};color:white;font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${Number(p.stock)==0?'❌ Khatam':'⚠️ Sirf '+p.stock+' bacha'}</div>`);
-  if(!isSelected) card.style.border='2px solid #e53935';
+  `<div style="background:${Number(p.stock)==0?'#000':low?'#e53935':'#e8f5e9'};color:${low||Number(p.stock)==0?'white':'#2e7d32'};font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${Number(p.stock)==0?'❌ Khatam':'📦 Stock: '+p.stock+' pc'}${exp}</div>`);
+  if(low && !isSelected) card.style.border='2px solid #e53935';
 }
     card.onclick = () => incQty(p.id);
     grid.appendChild(card);
@@ -1608,7 +1610,7 @@ try{
         <input type="checkbox" id="addProdStockToggle" class="sr-only peer"><div class="w-[56px] h-[32px] bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[28px] after:w-[28px] after:transition-all peer-checked:bg-[#6c6cff]"></div>
       </label>
     </div>
-
+   <input id="addProdStockQty" type="number" placeholder="Kitna pc hai? jaise 24" class="w-full h-[58px] bg-white border border-[#e6e6f0] rounded-[12px] px-4 text-[18px] outline-none">
     <div class="flex justify-between items-center">
       <div class="text-[18px] text-[#666]">Expiry Date : <span id="expiryShow">00 00 0000</span></div>
       <input type="date" id="addProdExpiry" class="hidden" onchange="document.getElementById('expiryShow').textContent=this.value">
@@ -1664,7 +1666,9 @@ async function saveSingleFormProduct(){
   try{
     await window.myAddDoc(window.myProductsRef,{
       id:Date.now().toString(), name:n, price:sale, mrp:sale,
-      cat:_currentCatForAdd, categoryId:_currentCatForAdd, stock:100,
+      cat:_currentCatForAdd, categoryId:_currentCatForAdd,
+stock:document.getElementById('addProdStockToggle').checked ? Number(document.getElementById('addProdStockQty').value||0) : 100,
+expiry:document.getElementById('addProdExpiry').value||'',
       img:finalImg||'', image:finalImg||'', createdAt:Date.now()
     });
     document.getElementById('addProductModal').classList.add('hidden');
