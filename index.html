@@ -225,6 +225,11 @@ localStorage.setItem('products', JSON.stringify(productsForLocal));
 function renderCategories(){
   const el = document.getElementById('catList'); el.innerHTML = '';
   categories.sort((a,b)=> String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()));
+ if(p.stock!==undefined && p.stock!==null && Number(p.stock)<=5){
+  card.insertAdjacentHTML('beforeend',
+  `<div style="background:${Number(p.stock)==0?'#000':'#e53935'};color:white;font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${Number(p.stock)==0?'❌ Khatam':'⚠️ Sirf '+p.stock+' bacha'}</div>`);
+  if(!isSelected) card.style.border='2px solid #e53935';
+}
   categories.forEach(c=>{
     const div = document.createElement('div');
     const isActive = String(c.id) === String(selectedCat);
