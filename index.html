@@ -1927,6 +1927,17 @@ if(window.refreshAllReports) window.refreshAllReports();
 if(window.firebaseSaveSale){
 try{ await window.firebaseSaveSale(sale); }catch(firebaseErr){ console.error('Sale Firebase save error:',firebaseErr); }
 }
+cart = {};
+document.getElementById('custName').value = '';
+document.getElementById('custMobile').value = '';
+document.getElementById('discountPercent').value = '';
+document.getElementById('previewList').innerHTML = '';
+document.getElementById('previewTotal').textContent = '₹0';
+if(window.renderProducts) renderProducts();
+if(window.updateCartUI) updateCartUI();
+if(window.renderPreview) renderPreview();
+if(window.updatePreview) updatePreview();
+closePreview();  
 let nextNo=Number(billNo)+1;
 localStorage.setItem('lastBillNo',nextNo);
 if(document.getElementById('billNoInput')) document.getElementById('billNoInput').value=nextNo;
