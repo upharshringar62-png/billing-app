@@ -256,15 +256,15 @@ function renderCategories(){
     card.className = `product-card bg-white rounded-xl p-2 flex flex-col relative ${isSelected?'product-selected':''}`;
     if(isSelected){ card.style.background='#b6f7b6'; card.style.border='2px solid #00c853'; }
     card.innerHTML = `<div class="flex justify-between w-full mb-1"><div class="border border-dashed rounded-lg px-2 py-1 text-[12px] font-bold bg-white">₹ ${p.price}.0</div><div class="border border-dashed rounded-lg px-2 py-1 text-[12px] font-bold bg-white min-w-[30px] text-center">${qty}</div></div><div class="w-full h-[110px] bg-[#f6f7ff] rounded-lg flex items-center justify-center overflow-hidden">${p.img? `<img src="${p.img}" class="w-full h-full object-cover">` : `🖼️`}</div><div class="mt-2 text-[13px] font-bold text-center min-h-[32px]">${p.name}</div><div class="flex justify-between items-center w-full mt-2"><button onclick="event.stopPropagation(); showActionModal('${p.id}')" class="text-[20px]">⋮</button>${isSelected? `<button onclick="event.stopPropagation(); decQty('${p.id}')" class="w-6 h-6 border border-black rounded flex items-center justify-center bg-white">✕</button>` : ``}</div>`;
-    card.onclick = () => incQty(p.id);
-    grid.appendChild(card);
-  });
-  const newCard = document.createElement('div');
-  if(p.stock!==undefined && p.stock!==null && Number(p.stock)<=5){
+   if(p.stock!==undefined && p.stock!==null && Number(p.stock)<=5){
   card.insertAdjacentHTML('beforeend',
   `<div style="background:${Number(p.stock)==0?'#000':'#e53935'};color:white;font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${Number(p.stock)==0?'❌ Khatam':'⚠️ Sirf '+p.stock+' bacha'}</div>`);
   if(!isSelected) card.style.border='2px solid #e53935';
 }
+    card.onclick = () => incQty(p.id);
+    grid.appendChild(card);
+  });
+  const newCard = document.createElement('div');
   newCard.className = 'bg-white rounded-xl border border-dashed border-blue-400 p-2 flex flex-col items-center justify-center min-h-[140px] cursor-pointer';
   newCard.innerHTML = `<div class="w-16 h-16 rounded-full border-2 border-blue-500 flex items-center justify-center text-blue-500 text-[32px]">+</div><div class="text-[14px] font-bold mt-3 text-blue-600">NEW ITEM</div>`;
   newCard.onclick = ()=> addNewItemInCat(); grid.appendChild(newCard);
