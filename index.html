@@ -723,13 +723,16 @@ function renderPreview(){
 }
 function showActionModal(id){ selectedProductId = id; let prod = products.find(p => String(p.id) === String(id)); if(!prod){ alert('Product nahi mila'); return; } document.getElementById('actionProductName').innerText = `Do you want to modify '${prod.name}'?`; document.getElementById('productActionModal').classList.remove('hidden'); }
 function closeActionModal(){ document.getElementById('productActionModal').classList.add('hidden'); }
-function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); }
+function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); document.getElementById('editProductBarcode').value=prod.barcode||'';document.getElementById('editProductStock').value=prod.stock??'';document.getElementById('editProductExpiry').value=prod.expiry||''; }
 function closeEditModal(){ document.getElementById('editProductModal').classList.add('hidden'); }
 async function saveUpdatedProduct(){
   let prod = products.find(p => String(p.id) === String(selectedProductId) || String(p.firebaseId) === String(selectedProductId)); if(!prod) return;
   prod.name = document.getElementById('editProductName').value;
   prod.price = parseFloat(document.getElementById('editProductPrice').value) || 0;
  prod.mrp = parseFloat(document.getElementById('editProductMrp')?.value) || prod.price;
+ prod.barcode=document.getElementById('editProductBarcode').value.trim();
+prod.stock=parseInt(document.getElementById('editProductStock').value)||0;
+prod.expiry=document.getElementById('editProductExpiry').value;
   const imageInput = document.getElementById('editProductImageInput');
   if(imageInput.files && imageInput.files[0]){
     const reader = new FileReader();
@@ -739,7 +742,7 @@ async function saveUpdatedProduct(){
         // YAHAN UPLOAD HOGA FIREBASE ME
         let url = await window.firebaseUploadImage(base64, prod.id || Date.now());
         prod.img = url; prod.image = url;
-        try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
+        try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
         if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(prod);
         // Firestore me bhi image URL update
         if(prod.firebaseId){
@@ -750,7 +753,7 @@ async function saveUpdatedProduct(){
     };
     reader.readAsDataURL(imageInput.files[0]);
   } else {
-    try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
+    try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
     if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(prod);
     closeEditModal(); renderProducts();
   }
