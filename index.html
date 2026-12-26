@@ -1588,11 +1588,10 @@ try{
     <div class="text-center text-[18px] text-[#666] -mt-2">Product Image</div>
 
     <input id="addProdName" placeholder="Product Name *" class="w-full h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
-    <input id="addProdSku" placeholder="SKU Code (optional)" class="w-full h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
 
     <div class="flex gap-2 items-center">
       <input id="addProdBarcode" placeholder="Bar Code (optional)" class="flex-1 h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
-      <button class="w-[44px] h-[44px] text-[28px]">📷</button>
+      <button onclick="scanBarcode('addProdBarcode')" class="w-[44px] h-[44px] text-[28px]">📷</button>
     </div>
 
     <div class="bg-white border border-[#e6e6f0] rounded-[12px] h-[60px] flex items-center px-5 justify-between">
@@ -1671,6 +1670,7 @@ async function saveSingleFormProduct(){
       cat:_currentCatForAdd, categoryId:_currentCatForAdd,
 stock:document.getElementById('addProdStockToggle').checked ? Number(document.getElementById('addProdStockQty').value||0) : 100,
 expiry:document.getElementById('addProdExpiry').value||'',
+     barcode:document.getElementById('addProdBarcode').value.trim(),
       img:finalImg||'', image:finalImg||'', createdAt:Date.now()
     });
     document.getElementById('addProductModal').classList.add('hidden');
@@ -1679,7 +1679,31 @@ expiry:document.getElementById('addProdExpiry').value||'',
 }
 window.saveSingleFormProduct=saveSingleFormProduct;
 document.getElementById('saveProductBtn').addEventListener('click', saveSingleFormProduct);
- 
+ async function scanBarcode(inputId){
+  if(!('BarcodeDetector' in window)) return alert('Is phone me scan nahi chalega, barcode haath se likho');
+  let box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:#000;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;';
+  box.innerHTML='<video autoplay playsinline style="width:100%;max-height:80vh;"></video><div style="color:white;font-size:18px;margin:12px;">Barcode camera ke saamne rakho</div><button style="background:#e53935;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:18px;font-weight:bold;">Band Karo</button>';
+  document.body.appendChild(box);
+  let video=box.querySelector('video'), stream=null, stop=false;
+  box.querySelector('button').onclick=()=>{stop=true; if(stream)stream.getTracks().forEach(t=>t.stop()); box.remove();};
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    video.srcObject=stream;
+    let det=new BarcodeDetector();
+    while(!stop){
+      let codes=await det.detect(video).catch(()=>[]);
+      if(codes.length){
+        document.getElementById(inputId).value=codes[0].rawValue;
+        stop=true; stream.getTracks().forEach(t=>t.stop()); box.remove();
+        alert('✅ Barcode mil gaya: '+codes[0].rawValue);
+        break;
+      }
+      await new Promise(r=>setTimeout(r,300));
+    }
+  }catch(e){ box.remove(); alert('Camera permission do: '+e.message); }
+}
+window.scanBarcode=scanBarcode;
 </script>
  
 <div id="creditorsPage" style="position:fixed;inset:0;background:#f5f5f7;z-index:99999;display:none;flex-direction:column;">
