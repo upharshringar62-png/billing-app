@@ -984,7 +984,10 @@ window.firebaseUpdateProduct = async (p) => {
       costPrice: Number(p.costPrice || 0),
       price: Number(p.price || 0),
      mrp: Number(p.mrp || p.price || 0),
-      name: p.name || ''
+      name: p.name || '',
+barcode: String(p.barcode||p.barCode||''),
+expiry: p.expiry||p.expiryDate||'',
+expiryDate: p.expiryDate||p.expiry||''
     };
     // Image hai toh Firebase pe bhejo - tabhi app delete pe bhi wapas aayega
     if(p.image && p.image!='' && p.image.length > 100) { 
@@ -1457,7 +1460,10 @@ window.firebaseUpdateProduct = async (p)=>{
         cat: p.cat||p.categoryId||'',
         categoryId: p.categoryId||p.cat||'',
         img: p.img||p.image||'',
-        image: p.image||p.img||''
+        image: p.image||p.img||'',
+barcode: String(p.barcode||p.barCode||''),
+expiry: p.expiry||p.expiryDate||'',
+expiryDate: p.expiryDate||p.expiry||''
       });
     }
   }catch(e){ console.error("firebaseUpdateProduct error",e); }
