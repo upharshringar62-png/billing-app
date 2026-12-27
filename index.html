@@ -109,7 +109,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-wo
      <input type="file" id="imgInput" accept="image/*" hidden>
       <input id="searchInput" placeholder="Search item..." class="w-full h-10 bg-[#f6f7ff] rounded-full pl-10 pr-10 text-[13px] outline-none border border-transparent focus:border-[#2e3ae8]/30">
       <span class="absolute left-3 top-2.5 text-gray-400">🔍</span>
-      <button class="absolute right-2 top-1.5 w-7 h-7 bg-white rounded-full shadow flex items-center justify-center">🎙️</button>
+      <button onclick="scanBarcode('searchInput')" class="absolute right-2 top-1.5 w-7 h-7 bg-white rounded-full shadow flex items-center justify-center">📷</button>
     </div>
   </div>
   <div class="p-2 flex-1 overflow-y-auto">
