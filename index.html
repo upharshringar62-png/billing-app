@@ -1980,7 +1980,7 @@ if(window.refreshAllReports) window.refreshAllReports();
 if(window.firebaseSaveSale){
 try{ await window.firebaseSaveSale(sale); }catch(firebaseErr){ console.error('Sale Firebase save error:',firebaseErr); }
 }
-cart = {};
+cart = {}; window.cart = cart;
 document.getElementById('custName').value = '';
 document.getElementById('custMobile').value = '';
 document.getElementById('discountPercent').value = '';
