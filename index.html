@@ -1987,7 +1987,7 @@ if(window.refreshAllReports) window.refreshAllReports();
 if(window.firebaseSaveSale){
 try{ await window.firebaseSaveSale(sale); }catch(firebaseErr){ console.error('Sale Firebase save error:',firebaseErr); }
 }
-cart = {}; window.cart = cart;
+Object.entries(cart).forEach(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(p&&p.stock!==''&&p.stock!=null&&Number(p.stock)>0){p.stock=Math.max(0,Number(p.stock)-q);if(window.firebaseUpdateProduct)firebaseUpdateProduct(p);}});cart = {}; window.cart = cart;
 document.getElementById('custName').value = '';
 document.getElementById('custMobile').value = '';
 document.getElementById('discountPercent').value = '';
@@ -2269,5 +2269,6 @@ if(tries>10) clearInterval(timer);
 },500);
 })();
 </script>
+ <script>setTimeout(function(){try{let t=new Date();t.setHours(0,0,0,0);let list=(window.products||products||[]).filter(p=>{let e=p.expiry||p.expiryDate;if(!e)return false;let d=new Date(e);if(isNaN(d))return false;let diff=(d-t)/86400000;return diff<=30;});if(!list.length)return;let b=document.createElement('div');b.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9998;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:bold;text-align:center';b.innerHTML='⚠️ '+list.length+' product 30 din me expire hone wala hai <span style="float:right" onclick="this.parentNode.remove()">✕</span>';b.onclick=function(e){if(e.target.tagName!=='SPAN')alert(list.map(p=>p.name+' - '+(p.expiry||p.expiryDate)).join('\n'));};document.body.appendChild(b);}catch(e){}},4000);</script>
 </body>
 </html>
