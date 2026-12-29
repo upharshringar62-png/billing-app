@@ -2189,15 +2189,13 @@ let W=384, cv=document.createElement('canvas'); cv.width=W; cv.height=760;
 let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,760); ctx.fillStyle='#000';
 let y=42;
 function center(t,size,gap){ ctx.textAlign='center'; ctx.font='bold '+size+'px Arial'; ctx.fillText(t,W/2,y); ctx.fillText(t,W/2,y); y+=gap; }
-function row(label,value){ ctx.textAlign='left'; ctx.font='bold 23px Arial'; ctx.fillText(label,8,y); ctx.fillText(label,8,y); ctx.fillText(': '+value,142,y); ctx.fillText(': '+value,142,y); y+=38; }
+function row(label,value){ ctx.textAlign='left'; ctx.font='bold 23px Arial'; ctx.fillText(label,8,y); ctx.fillText(label,8,y); let words=String(value).split(' '),line=':'; words.forEach(w=>{ if(ctx.measureText(line+' '+w).width>230 && line!==':'){ ctx.fillText(line,142,y); ctx.fillText(line,142,y); y+=32; line=w; }else line+=' '+w; }); ctx.fillText(line,142,y); ctx.fillText(line,142,y); y+=38; }
 function dash(){ ctx.textAlign='center'; ctx.font='bold 20px Arial'; ctx.fillText('--------------------------------',W/2,y); y+=30; }
 center('UPHAR',38,40);
 center('Shringar & Gifts',30,38);
 center('Bhagwati Cinema Road, Narkatiaganj',18,26);
 center('Mob. +917256050678',20,32);
-ctx.fillStyle='#000'; ctx.fillRect(0,y-30,W,48);
-ctx.fillStyle='#fff'; center('GUARANTEE CARD',30,58);
-ctx.fillStyle='#000';
+dash(); center('GUARANTEE CARD',30,10); dash();
  if(billNo) row('Bill No',billNo);
 row('Name',name);
 if(mob) row('Mob',mob);
