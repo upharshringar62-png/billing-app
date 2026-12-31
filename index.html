@@ -1825,6 +1825,7 @@ res(new Uint8Array(bytes));
 cv.width = W; cv.height = H;
 let y = 12;
 ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+ ctx.fillStyle = '#000'; ctx.textAlign = 'center';
   function line(txt, size, bold, gap){
     ctx.font = (bold?'bold ':'') + size + 'px Arial';
     ctx.fillText(txt, W/2, y); ctx.fillText(txt, W/2, y);
