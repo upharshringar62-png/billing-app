@@ -756,8 +756,38 @@ function renderPreview(){
 function editPreviewPrice(id){let p=products.find(x=>String(x.id)===String(id));if(!p)return;window._editP=p;let d=document.createElement('div');d.id='priceBox';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center';d.innerHTML=`<div style="background:#fff;width:88%;max-width:380px;border-radius:18px;padding:20px"><div style="font-size:19px;font-weight:bold;margin-bottom:15px">${p.name}</div><label style="font-weight:bold">MRP</label><input id="pbMrp" type="number" value="${p.mrp||p.price}" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:12px;margin:6px 0 14px;font-size:17px"><label style="font-weight:bold">Selling Price</label><input id="pbSell" type="number" value="${p.price}" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:12px;margin:6px 0 18px;font-size:17px"><div style="display:flex;gap:10px"><button onclick="document.getElementById('priceBox').remove()" style="flex:1;padding:14px;border:0;border-radius:30px;background:#e5e7eb;font-weight:bold">Cancel</button><button onclick="window._editP.mrp=Number(document.getElementById('pbMrp').value)||window._editP.mrp;window._editP.price=Number(document.getElementById('pbSell').value)||window._editP.price;document.getElementById('priceBox').remove();renderPreview();if(window.updatePreview)updatePreview()" style="flex:1;padding:14px;border:0;border-radius:30px;background:#2e3ae8;color:#fff;font-weight:bold">OK</button></div></div>`;document.body.appendChild(d);}
 function showActionModal(id){ selectedProductId = id; let prod = products.find(p => String(p.id) === String(id)); if(!prod){ alert('Product nahi mila'); return; } document.getElementById('actionProductName').innerText = `Do you want to modify '${prod.name}'?`; document.getElementById('productActionModal').classList.remove('hidden'); }
 function closeActionModal(){ document.getElementById('productActionModal').classList.add('hidden'); }
-function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); document.getElementById('editProductBarcode').value=prod.barcode||'';document.getElementById('editProductStock').value=prod.stock??'';document.getElementById('editProductExpiry').value=prod.expiry||''; }
+ function buildEditSizes(prod){
+  let box=document.getElementById('editExtraSizes');
+  if(!box) return;
+  box.innerHTML='';
+  let vars=products.filter(x=>x.size && String(x.id)!==String(prod.id) && String(x.name).trim().toLowerCase()===String(prod.name).trim().toLowerCase() && (x.cat||x.categoryId)===(prod.cat||prod.categoryId));
+  if(!prod.size && !vars.length) return;
+  let inp='width:100%;height:48px;border:1px solid #ddd;border-radius:10px;padding:0 12px;margin-top:6px;font-size:16px;outline:none;box-sizing:border-box';
+  let main=document.createElement('div');
+  main.className='editMainSize';
+  main.style.cssText='border:2px solid #3f51b5;border-radius:12px;padding:10px;margin-top:12px';
+  main.innerHTML='<b>Is size ki detail</b>'
+    +'<input class="eSize" placeholder="Size jaise 100g" value="'+(prod.size||'')+'" style="'+inp+'">'
+    +'<input class="eCost" type="number" placeholder="Purchase Price" value="'+(prod.costPrice||'')+'" style="'+inp+'">';
+  box.appendChild(main);
+  vars.forEach(v=>{
+    let bid='editBar'+String(v.id).replace(/[^a-zA-Z0-9]/g,'');
+    let d=document.createElement('div');
+    d.className='editSizeRow'; d.dataset.id=v.id;
+    d.style.cssText='border:2px dashed #6c6cff;border-radius:12px;padding:10px;margin-top:10px';
+    d.innerHTML='<b>Dusra Size</b>'
+      +'<input class="eSize" placeholder="Size" value="'+(v.size||'')+'" style="'+inp+'">'
+      +'<input class="ePrice" type="number" placeholder="Sale Price" value="'+(v.price||'')+'" style="'+inp+'">'
+      +'<input class="eMrp" type="number" placeholder="MRP" value="'+(v.mrp||'')+'" style="'+inp+'">'
+      +'<input class="eCost" type="number" placeholder="Purchase Price" value="'+(v.costPrice||'')+'" style="'+inp+'">'
+      +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" value="'+(v.barcode||'')+'" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
+      +'<input class="eStock" type="number" placeholder="Stock pc" value="'+(v.stock??'')+'" style="'+inp+'">';
+    box.appendChild(d);
+  });
+}
+function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); document.getElementById('editProductBarcode').value=prod.barcode||'';document.getElementById('editProductStock').value=prod.stock??'';document.getElementById('editProductExpiry').value=prod.expiry||''; buildEditSizes(prod);}
 function closeEditModal(){ document.getElementById('editProductModal').classList.add('hidden'); }
+ <div id="editExtraSizes"></div>
 async function saveUpdatedProduct(){
   let prod = products.find(p => String(p.id) === String(selectedProductId) || String(p.firebaseId) === String(selectedProductId)); if(!prod) return;
   prod.name = document.getElementById('editProductName').value;
@@ -766,6 +796,20 @@ async function saveUpdatedProduct(){
  prod.barcode=document.getElementById('editProductBarcode').value.trim();
 prod.stock=parseInt(document.getElementById('editProductStock').value)||0;
 prod.expiry=document.getElementById('editProductExpiry').value;
+ let _ms=document.querySelector('.editMainSize');
+if(_ms){ prod.size=_ms.querySelector('.eSize').value.trim(); prod.costPrice=Number(_ms.querySelector('.eCost').value||0); }
+for(let r of document.querySelectorAll('.editSizeRow')){
+  let v=products.find(x=>String(x.id)===String(r.dataset.id));
+  if(!v) continue;
+  v.name=prod.name; v.expiry=prod.expiry;
+  v.size=r.querySelector('.eSize').value.trim();
+  v.price=parseFloat(r.querySelector('.ePrice').value)||0;
+  v.mrp=parseFloat(r.querySelector('.eMrp').value)||v.price;
+  v.costPrice=Number(r.querySelector('.eCost').value||0);
+  v.barcode=r.querySelector('.eBarcode').value.trim();
+  v.stock=parseInt(r.querySelector('.eStock').value)||0;
+  if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(v);
+}
   const imageInput = document.getElementById('editProductImageInput');
   if(imageInput.files && imageInput.files[0]){
     const reader = new FileReader();
@@ -775,7 +819,7 @@ prod.expiry=document.getElementById('editProductExpiry').value;
         // YAHAN UPLOAD HOGA FIREBASE ME
         let url = await window.firebaseUploadImage(base64, prod.id || Date.now());
         prod.img = url; prod.image = url;
-        try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
+        try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice,size:x.size||'', categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
         if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(prod);
         // Firestore me bhi image URL update
         if(prod.firebaseId){
@@ -786,7 +830,7 @@ prod.expiry=document.getElementById('editProductExpiry').value;
     };
     reader.readAsDataURL(imageInput.files[0]);
   } else {
-    try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice, categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
+    try{ let _safe = products.map(x=>({id:x.id, firebaseId:x.firebaseId, name:x.name, price:x.price, stock:x.stock,barcode:x.barcode, expiry:x.expiry, mrp:x.mrp, costPrice:x.costPrice,size:x.size||'', categoryId:x.categoryId||x.cat||'', cat:x.cat||x.categoryId||''})); localStorage.setItem('products', JSON.stringify(_safe)); }catch(e){ try{ localStorage.removeItem('products'); }catch(e2){} };
     if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(prod);
     closeEditModal(); renderProducts();
   }
