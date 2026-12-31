@@ -250,8 +250,14 @@ function renderCategories(){
     if(searchText &&!p.name.toLowerCase().includes(searchText.toLowerCase())) return false;
     return true;
   }).sort((a,b)=> String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()));
-  filtered.forEach(p=>{
-    const qty = window.cart[p.id] || 0;
+  let _seen={}, grouped=[];
+filtered.forEach(p=>{
+  let k=p.size ? (String(p.name).trim().toLowerCase()+'|'+p.cat) : p.id;
+  if(_seen[k]){ _seen[k]._vars.push(p); }
+  else{ p._vars=[p]; _seen[k]=p; grouped.push(p); }
+});
+  grouped.forEach(p=>{
+    const qty = (p._vars||[p]).reduce((a,v)=>a+(window.cart[v.id]||0),0);
     const isSelected = qty > 0;
     const card = document.createElement('div');
     card.className = `product-card bg-white rounded-xl p-2 flex flex-col relative ${isSelected?'product-selected':''}`;
@@ -266,7 +272,22 @@ if(p.stock!==undefined && p.stock!==null){
   card.insertAdjacentHTML('beforeend',
   `<div style="background:${bg};color:${fg};font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${txt}${exp}</div>`);
 }
-    card.onclick = () => incQty(p.id);
+   if(p._vars && (p._vars.length>1 || p.size)){
+  let wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:5px';
+  p._vars.forEach(v=>{
+    let b=document.createElement('button');
+    let q=window.cart[v.id]||0;
+    let has=(v.stock!==undefined && v.stock!==null);
+    let s=has?Number(v.stock):0;
+    b.textContent=(v.size||'')+' ₹'+v.price+(q?' x'+q:'')+(has?' ('+s+'pc)':'');
+    b.style.cssText='flex:1;min-width:62px;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:bold;border:2px solid '+(q?'#00c853':'#4338ff')+';background:'+(!has?'white':s==0?'#e53935':s<=6?'#fb8c00':'#e8f5e9')+';color:'+(has&&s<=6?'white':'#2e7d32');
+    b.onclick=(e)=>{e.stopPropagation(); incQty(v.id);};
+    wrap.appendChild(b);
+  });
+  card.appendChild(wrap);
+}
+    card.onclick = () => { if(p._vars && p._vars.length>1) return; incQty(p.id); };
     grid.appendChild(card);
   });
   const newCard = document.createElement('div');
