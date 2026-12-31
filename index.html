@@ -976,6 +976,24 @@ window.firebaseAddCategory = async (cat) => {
 window.firebaseSaveSale = async (sale) => {
   await addDoc(salesCol, sale);
 };
+ const manualDueCol = collection(db, "manualDue");
+window.firebaseSaveManualDue = async (m) => { await addDoc(manualDueCol, m); };
+window.firebaseDeleteManualDue = async (fid) => {
+  try{
+    const { doc, deleteDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+    const db2 = window.firebaseDb || getFirestore();
+    await deleteDoc(doc(db2, "manualDue", fid));
+  }catch(e){ console.log("manualDue delete skip", e); }
+};
+onSnapshot(manualDueCol, (snap)=>{
+  const list = [];
+  snap.forEach(d=>{ const x=d.data(); x.firebaseId=d.id; list.push(x); });
+  let local = [];
+  try{ local = JSON.parse(localStorage.getItem('manualCreditors')||'[]'); }catch(e){ local=[]; }
+  local.forEach(l=>{ if(!list.find(f=>String(f.id)===String(l.id))) list.push(l); });
+  try{ localStorage.setItem('manualCreditors', JSON.stringify(list)); }catch(e){}
+  if(window.loadDueList) try{ loadDueList(); }catch(e){}
+});
 window.firebaseUpdateProduct = async (p) => {
   if(!p.firebaseId) return;
   try{
@@ -1148,11 +1166,11 @@ function addDueWithoutBill(){
   var dateVal=(d&&d.value)? d.value : new Date().toISOString().split('T')[0];
   if(!name){ alert('Name bharo'); return; } if(!rawAmt || isNaN(amt) || amt<=0){ alert('Amount bharo'); return; }
   var arr=[]; try{ arr=JSON.parse(localStorage.getItem('manualCreditors')||'[]'); }catch(e){ arr=[]; } if(!Array.isArray(arr)) arr=[];
-  arr.push({name:name, amount:amt, date:dateVal, id:Date.now()});
+  var entry={name:name, amount:amt, date:dateVal, id:Date.now()}; arr.push(entry); if(window.firebaseSaveManualDue) window.firebaseSaveManualDue(entry);
   try{ localStorage.setItem('manualCreditors', JSON.stringify(arr)); }catch(e){ localStorage.removeItem('sales'); localStorage.setItem('manualCreditors', JSON.stringify(arr)); }
   if(n) n.value=''; if(a) a.value=''; loadDueList(); alert('✅ Add: '+name);
 }
-function deleteManualDue(i){ var m=[]; try{ m=JSON.parse(localStorage.getItem('manualCreditors')||'[]'); }catch(e){ m=[]; } m.splice(i,1); localStorage.setItem('manualCreditors', JSON.stringify(m)); loadDueList(); }
+ function deleteManualDue(i){ if(!confirm('Delete kar du?')) return; var m=[]; try{ m=JSON.parse(localStorage.getItem('manualCreditors')||'[]'); }catch(e){ m=[]; } var del=m[i]; if(del && del.firebaseId && window.firebaseDeleteManualDue) window.firebaseDeleteManualDue(del.firebaseId); m.splice(i,1); localStorage.setItem('manualCreditors',JSON.stringify(m)); loadDueList(); }
 window.loadDueList=loadDueList; window.addDueWithoutBill=addDueWithoutBill; window.deleteManualDue=deleteManualDue; window.markBillPaid=markBillPaid;
 </script>
 <script> 
