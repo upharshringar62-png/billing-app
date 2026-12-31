@@ -760,7 +760,7 @@ function closeActionModal(){ document.getElementById('productActionModal').class
   let box=document.getElementById('editExtraSizes');
   if(!box) return;
   box.innerHTML='';
-  let vars=products.filter(x=>x.size && String(x.id)!==String(prod.id) && String(x.name).trim().toLowerCase()===String(prod.name).trim().toLowerCase() && (x.cat||x.categoryId)===(prod.cat||prod.categoryId));
+  let vars=products.filter(x=>String(x.id)!==String(prod.id) && String(x.name).trim().toLowerCase()===String(prod.name).trim().toLowerCase());
   if(!prod.size && !vars.length) return;
   let inp='width:100%;height:48px;border:1px solid #ddd;border-radius:10px;padding:0 12px;margin-top:6px;font-size:16px;outline:none;box-sizing:border-box';
   let main=document.createElement('div');
@@ -787,7 +787,6 @@ function closeActionModal(){ document.getElementById('productActionModal').class
 }
 function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); document.getElementById('editProductBarcode').value=prod.barcode||'';document.getElementById('editProductStock').value=prod.stock??'';document.getElementById('editProductExpiry').value=prod.expiry||''; buildEditSizes(prod);}
 function closeEditModal(){ document.getElementById('editProductModal').classList.add('hidden'); }
- <div id="editExtraSizes"></div>
 async function saveUpdatedProduct(){
   let prod = products.find(p => String(p.id) === String(selectedProductId) || String(p.firebaseId) === String(selectedProductId)); if(!prod) return;
   prod.name = document.getElementById('editProductName').value;
