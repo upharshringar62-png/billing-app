@@ -1728,11 +1728,21 @@ document.getElementById('saveProductBtn').addEventListener('click', saveSingleFo
     while(!stop){
       let codes=await det.detect(video).catch(()=>[]);
       if(codes.length){
-        document.getElementById(inputId).value=codes[0].rawValue;
-        stop=true; stream.getTracks().forEach(t=>t.stop()); box.remove();
-        alert('✅ Barcode mil gaya: '+codes[0].rawValue);
-        break;
-      }
+  let code=codes[0].rawValue;
+  if(inputId!=='searchInput'){
+    document.getElementById(inputId).value=code;
+    stop=true; stream.getTracks().forEach(t=>t.stop()); box.remove();
+    break;
+  }
+  if(code!==window._lastScanCode || Date.now()-window._lastScanTime>2000){
+    window._lastScanCode=code; window._lastScanTime=Date.now();
+    let inp=document.getElementById(inputId); inp.value=code;
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    inp.dispatchEvent(new Event('change',{bubbles:true}));
+    if(navigator.vibrate) navigator.vibrate(100);
+  }
+  await new Promise(r=>setTimeout(r,800));
+}
       await new Promise(r=>setTimeout(r,300));
     }
   }catch(e){ box.remove(); alert('Camera permission do: '+e.message); }
