@@ -1680,13 +1680,17 @@ async function saveSingleFormProduct(){
     await window.myAddDoc(window.myProductsRef,{
       id:Date.now().toString(), name:n, price:sale, mrp:sale,
       cat:_currentCatForAdd, categoryId:_currentCatForAdd,
-stock:document.getElementById('addProdStockToggle').checked ? Number(document.getElementById('addProdStockQty').value||0) :12,
+stock:Number(document.getElementById('addProdStockQty').value||0),
 expiry:document.getElementById('addProdExpiry').value||'',
      barcode:document.getElementById('addProdBarcode').value.trim(),
       img:finalImg||'', image:finalImg||'', createdAt:Date.now()
     });
     document.getElementById('addProductModal').classList.add('hidden');
-    _addImageBase64=""; alert('✅ '+n+' '+_currentCatForAdd+' me save ho gaya!'); btn.textContent='Add Product';
+['addProdName','addProdBarcode','addProdCost','addProdPrice','addProdStockQty','addProdExpiry'].forEach(id=>{let e=document.getElementById(id); if(e)e.value='';});
+document.getElementById('addProdStockToggle').checked=false;
+document.getElementById('expiryShow').textContent='00 00 0000';
+document.getElementById('addImgPreview').innerHTML='Product Image';
+_addImageBase64=""; alert('✅ '+n+' '+_currentCatForAdd+' me save ho gaya!'); btn.textContent='Add Product';
   }catch(e){ alert('❌ '+e.message); btn.textContent='Add Product'; }
 }
 window.saveSingleFormProduct=saveSingleFormProduct;
