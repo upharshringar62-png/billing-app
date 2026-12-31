@@ -1797,7 +1797,7 @@ for(let r of rows){
   let pr=Number(r.querySelector('.exPrice').value||0);
   if(!sz||!pr) continue;
   await window.myAddDoc(window.myProductsRef,{
-    id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,cost:Number((r.querySelector('.exCost')||{}).value||0),
+    id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,costprice:Number((r.querySelector('.exCost')||{}).value||0),
     cat:_currentCatForAdd, categoryId:_currentCatForAdd,
     stock:Number(r.querySelector('.exStock').value||0),
     expiry:document.getElementById('addProdExpiry').value||'',
