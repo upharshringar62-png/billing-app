@@ -1619,7 +1619,7 @@ try{
     <div class="text-center text-[18px] text-[#666] -mt-2">Product Image</div>
 
     <input id="addProdName" placeholder="Product Name *" class="w-full h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
-
+<input id="addProdSize" placeholder="Size jaise 25g (ek hi size hai to khali chhodo)" class="w-full h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
     <div class="flex gap-2 items-center">
       <input id="addProdBarcode" placeholder="Bar Code (optional)" class="flex-1 h-[60px] bg-white border border-[#e6e6f0] rounded-[12px] px-5 text-[17px] outline-none">
       <button onclick="scanBarcode('addProdBarcode')" class="w-[44px] h-[44px] text-[28px]">📷</button>
@@ -1648,7 +1648,8 @@ try{
       <input type="date" id="addProdExpiry" class="hidden" onchange="document.getElementById('expiryShow').textContent=this.value">
       <button onclick="document.getElementById('addProdExpiry').showPicker()" class="text-[#6c6cff] text-[34px]">📅+</button>
     </div>
-
+<div id="extraSizes"></div>
+<button onclick="addSizeRow()" class="w-full h-[52px] bg-white border-2 border-dashed border-[#6c6cff] text-[#4338ff] rounded-[10px] text-[18px] mt-3 font-bold">+ Ek Aur Size Add Karo</button>
     <button id="saveProductBtn" class="w-full h-[58px] bg-[#4338ff] text-white rounded-[10px] text-[20px] mt-4 font-bold shadow-md active:scale-95">Add Product</button>
     <div class="h-[80px]"></div>
   </div>
@@ -1688,7 +1689,17 @@ document.getElementById('addImgInput').addEventListener('change', e=>{
     document.getElementById('addImgPreview').innerHTML='<img src="'+small+'" class="w-full h-full object-cover rounded">';
   }; r.readAsDataURL(f);
 });
-
+window.addSizeRow=function(){
+  let id='exBarcode'+Date.now();
+  let d=document.createElement('div');
+  d.className='extraSizeRow';
+  d.style.cssText='border:2px dashed #6c6cff;border-radius:12px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px';
+  d.innerHTML='<input class="exSize" placeholder="Size jaise 50g" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
+  +'<input class="exPrice" type="number" placeholder="Is size ka Sale Price *" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
+  +'<div style="display:flex;gap:8px;align-items:center"><input id="'+id+'" class="exBarcode" placeholder="Is size ka Bar Code" style="flex:1;height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none"><button onclick="scanBarcode(\''+id+'\')" style="width:44px;height:44px;font-size:26px">📷</button></div>'
+  +'<input class="exStock" type="number" placeholder="Is size ka stock pc" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">';
+  document.getElementById('extraSizes').appendChild(d);
+};
 async function saveSingleFormProduct(){
   let n=document.getElementById('addProdName').value.trim(); if(!n){alert('Product Name *');return;}
   let sale=Number(document.getElementById('addProdPrice').value||0); if(!sale){alert('Sale Price *');return;}
@@ -1701,9 +1712,24 @@ async function saveSingleFormProduct(){
       cat:_currentCatForAdd, categoryId:_currentCatForAdd,
 stock:Number(document.getElementById('addProdStockQty').value||0),
 expiry:document.getElementById('addProdExpiry').value||'',
-     barcode:document.getElementById('addProdBarcode').value.trim(),
+     barcode:document.getElementById('addProdBarcode').value.trim(),size:document.getElementById('addProdSize').value.trim(),
       img:finalImg||'', image:finalImg||'', createdAt:Date.now()
     });
+   let rows=document.querySelectorAll('.extraSizeRow');
+for(let r of rows){
+  let sz=r.querySelector('.exSize').value.trim();
+  let pr=Number(r.querySelector('.exPrice').value||0);
+  if(!sz||!pr) continue;
+  await window.myAddDoc(window.myProductsRef,{
+    id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,
+    cat:_currentCatForAdd, categoryId:_currentCatForAdd,
+    stock:Number(r.querySelector('.exStock').value||0),
+    expiry:document.getElementById('addProdExpiry').value||'',
+    barcode:r.querySelector('.exBarcode').value.trim(), size:sz,
+    img:finalImg||'', image:finalImg||'', createdAt:Date.now()
+  });
+}
+document.getElementById('extraSizes').innerHTML='';
     document.getElementById('addProductModal').classList.add('hidden');
 ['addProdName','addProdBarcode','addProdCost','addProdPrice','addProdStockQty','addProdExpiry'].forEach(id=>{let e=document.getElementById(id); if(e)e.value='';});
 document.getElementById('addProdStockToggle').checked=false;
