@@ -274,16 +274,26 @@ if(p.stock!==undefined && p.stock!==null){
 }
    if(p._vars && (p._vars.length>1 || p.size)){
   let wrap=document.createElement('div');
-  wrap.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:5px';
+  wrap.style.cssText='display:flex;flex-direction:column;gap:4px;margin-top:5px';
   p._vars.forEach(v=>{
+    let row=document.createElement('div');
+    row.style.cssText='display:flex;gap:4px';
     let b=document.createElement('button');
     let q=window.cart[v.id]||0;
     let has=(v.stock!==undefined && v.stock!==null);
     let s=has?Number(v.stock):0;
     b.textContent=(v.size||'')+' ₹'+v.price+(q?' x'+q:'')+(has?' ('+s+'pc)':'');
-    b.style.cssText='flex:1;min-width:62px;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:bold;border:2px solid '+(q?'#00c853':'#4338ff')+';background:'+(!has?'white':s==0?'#e53935':s<=6?'#fb8c00':'#e8f5e9')+';color:'+(has&&s<=6?'white':'#2e7d32');
+    b.style.cssText='flex:1;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:bold;border:2px solid '+(q?'#00c853':'#4338ff')+';background:'+(!has?'white':s==0?'#e53935':s<=6?'#fb8c00':'#e8f5e9')+';color:'+(has&&s<=6?'white':'#2e7d32');
     b.onclick=(e)=>{e.stopPropagation(); incQty(v.id);};
-    wrap.appendChild(b);
+    row.appendChild(b);
+    if(q>0){
+      let m=document.createElement('button');
+      m.textContent='−';
+      m.style.cssText='width:42px;border-radius:8px;font-size:20px;font-weight:bold;border:2px solid black;background:white;color:black';
+      m.onclick=(e)=>{e.stopPropagation(); decQty(v.id);};
+      row.appendChild(m);
+    }
+    wrap.appendChild(row);
   });
   card.appendChild(wrap);
 }
