@@ -1727,6 +1727,7 @@ window.addSizeRow=function(){
   d.style.cssText='border:2px dashed #6c6cff;border-radius:12px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px';
   d.innerHTML='<input class="exSize" placeholder="Size jaise 50g" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
   +'<input class="exPrice" type="number" placeholder="Is size ka Sale Price *" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
+   +'<input class="exCost" type="number" placeholder="Is size ka Purchase Price" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
   +'<div style="display:flex;gap:8px;align-items:center"><input id="'+id+'" class="exBarcode" placeholder="Is size ka Bar Code" style="flex:1;height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none"><button onclick="scanBarcode(\''+id+'\')" style="width:44px;height:44px;font-size:26px">📷</button></div>'
   +'<input class="exStock" type="number" placeholder="Is size ka stock pc" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">';
   document.getElementById('extraSizes').appendChild(d);
@@ -1752,7 +1753,7 @@ for(let r of rows){
   let pr=Number(r.querySelector('.exPrice').value||0);
   if(!sz||!pr) continue;
   await window.myAddDoc(window.myProductsRef,{
-    id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,
+    id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,cost:Number((r.querySelector('.exCost')||{}).value||0),
     cat:_currentCatForAdd, categoryId:_currentCatForAdd,
     stock:Number(r.querySelector('.exStock').value||0),
     expiry:document.getElementById('addProdExpiry').value||'',
