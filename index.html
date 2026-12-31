@@ -1821,11 +1821,10 @@ res(new Uint8Array(bytes));
   let cv = document.createElement('canvas');
   let ctx = cv.getContext('2d');
   let W = 384;
-  cv.width = W; cv.height = 1500;
-  let y = 12;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,1500);
-  ctx.fillStyle = '#000'; ctx.textAlign = 'center';
-
+  let H = 900 + Object.keys(cart).length * 40;
+cv.width = W; cv.height = H;
+let y = 12;
+ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
   function line(txt, size, bold, gap){
     ctx.font = (bold?'bold ':'') + size + 'px Arial';
     ctx.fillText(txt, W/2, y); ctx.fillText(txt, W/2, y);
