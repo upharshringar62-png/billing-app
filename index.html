@@ -761,7 +761,6 @@ function closeActionModal(){ document.getElementById('productActionModal').class
   if(!box) return;
   box.innerHTML='';
   let vars=products.filter(x=>String(x.id)!==String(prod.id) && String(x.name).trim().toLowerCase()===String(prod.name).trim().toLowerCase());
-  if(!prod.size && !vars.length) return;
   let inp='width:100%;height:48px;border:1px solid #ddd;border-radius:10px;padding:0 12px;margin-top:6px;font-size:16px;outline:none;box-sizing:border-box';
   let main=document.createElement('div');
   main.className='editMainSize';
@@ -784,6 +783,25 @@ function closeActionModal(){ document.getElementById('productActionModal').class
       +'<input class="eStock" type="number" placeholder="Stock pc" value="'+(v.stock??'')+'" style="'+inp+'">';
     box.appendChild(d);
   });
+  let btn=document.createElement('button');
+btn.type='button';
+btn.textContent='+ Ek Aur Size Add Karo';
+btn.style.cssText='width:100%;height:52px;margin-top:12px;background:white;border:2px dashed #6c6cff;color:#4338ff;border-radius:10px;font-size:18px;font-weight:bold';
+btn.onclick=function(){
+  let bid='editNewBar'+Date.now();
+  let d=document.createElement('div');
+  d.className='editNewSizeRow';
+  d.style.cssText='border:2px dashed #00a651;border-radius:12px;padding:10px;margin-top:10px';
+  d.innerHTML='<b>Naya Size</b>'
+    +'<input class="eSize" placeholder="Size jaise 50g" style="'+inp+'">'
+    +'<input class="ePrice" type="number" placeholder="Sale Price *" style="'+inp+'">'
+    +'<input class="eMrp" type="number" placeholder="MRP" style="'+inp+'">'
+    +'<input class="eCost" type="number" placeholder="Purchase Price" style="'+inp+'">'
+    +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
+    +'<input class="eStock" type="number" placeholder="Stock pc" style="'+inp+'">';
+  box.insertBefore(d,btn);
+};
+box.appendChild(btn);
 }
 function openModifyModal(){ let prod = products.find(p=>p.id==selectedProductId); document.getElementById('editProductName').value = prod.name; document.getElementById('editProductPrice').value = prod.price; document.getElementById('editProductImage').src = prod.img || ''; document.getElementById('editProductImageInput').value = ''; document.getElementById('productActionModal').classList.add('hidden'); document.getElementById('editProductModal').classList.remove('hidden'); document.getElementById('editProductBarcode').value=prod.barcode||'';document.getElementById('editProductStock').value=prod.stock??'';document.getElementById('editProductExpiry').value=prod.expiry||''; buildEditSizes(prod);}
 function closeEditModal(){ document.getElementById('editProductModal').classList.add('hidden'); }
@@ -808,6 +826,20 @@ for(let r of document.querySelectorAll('.editSizeRow')){
   v.barcode=r.querySelector('.eBarcode').value.trim();
   v.stock=parseInt(r.querySelector('.eStock').value)||0;
   if(window.firebaseUpdateProduct) await window.firebaseUpdateProduct(v);
+}
+ for(let r of document.querySelectorAll('.editNewSizeRow')){
+  let sz=r.querySelector('.eSize').value.trim();
+  let pr=parseFloat(r.querySelector('.ePrice').value)||0;
+  if(!sz||!pr) continue;
+  await window.myAddDoc(window.myProductsRef,{
+    id:(Date.now()+Math.random()).toString(), name:prod.name, price:pr,
+    mrp:parseFloat(r.querySelector('.eMrp').value)||pr,
+    costPrice:Number(r.querySelector('.eCost').value||0),
+    cat:prod.cat||prod.categoryId, categoryId:prod.categoryId||prod.cat,
+    stock:parseInt(r.querySelector('.eStock').value)||0,
+    expiry:prod.expiry, barcode:r.querySelector('.eBarcode').value.trim(),
+    size:sz, img:prod.img||'', image:prod.img||'', createdAt:Date.now()
+  });
 }
   const imageInput = document.getElementById('editProductImageInput');
   if(imageInput.files && imageInput.files[0]){
