@@ -806,7 +806,7 @@ btn.onclick=function(){
   d.innerHTML='<b>Naya Size</b>'
     +'<input class="eSize" placeholder="Size jaise 50g" style="'+inp+'">'
     +'<input class="ePrice" type="number" placeholder="Sale Price *" style="'+inp+'">'
-    +'<input class="eMrp" type="number" placeholder="MRP" style="'+inp+'">'
+    +'<input class="eMrp" type="number" placeholder="MRP" style="'+inp+'">';
     +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
     +'<input class="eStock" type="number" placeholder="Stock pc" style="'+inp+'">';
   box.insertBefore(d,btn);
@@ -843,7 +843,7 @@ for(let r of document.querySelectorAll('.editSizeRow')){
   await window.myAddDoc(window.myProductsRef,{
     id:(Date.now()+Math.random()).toString(), name:prod.name, price:pr,
     mrp:parseFloat(r.querySelector('.eMrp').value)||pr,
-    costPrice:Number(r.querySelector('.costPrice:0,).value||0),
+    costPrice:0,
     cat:prod.cat||prod.categoryId, categoryId:prod.categoryId||prod.cat,
     stock:parseInt(r.querySelector('.eStock').value)||0,
     expiry:prod.expiry, barcode:r.querySelector('.eBarcode').value.trim(),
