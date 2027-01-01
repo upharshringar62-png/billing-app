@@ -811,7 +811,6 @@ btn.onclick=function(){
     +'<input class="eMrp" type="number" placeholder="MRP" style="'+inp+'">'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
     +'<input class="eStock" type="number" placeholder="Stock pc" style="'+inp+'">'
- +'<input class="eExpiry" type="date" value="'+(v.expiry||'')+'" style="'+inp+'">';
   box.insertBefore(d,btn);
 };
 box.appendChild(btn);
@@ -831,7 +830,7 @@ if(_ms){ prod.size=_ms.querySelector('.eSize').value.trim(); }
 for(let r of document.querySelectorAll('.editSizeRow')){
   let v=products.find(x=>String(x.id)===String(r.dataset.id));
   if(!v) continue;
-  v.name=prod.name; v.expiry=prod.expiry;
+  v.name=prod.name; v.expiry=r.querySelector('.eExpiry').value;
   v.size=r.querySelector('.eSize').value.trim();
   v.price=parseFloat(r.querySelector('.ePrice').value)||0;
   v.mrp=parseFloat(r.querySelector('.eMrp').value)||v.price;
@@ -849,7 +848,7 @@ for(let r of document.querySelectorAll('.editSizeRow')){
     costPrice:0,
     cat:prod.cat||prod.categoryId, categoryId:prod.categoryId||prod.cat,
     stock:parseInt(r.querySelector('.eStock').value)||0,
-    expiry:prod.expiry, barcode:r.querySelector('.eBarcode').value.trim(),
+    expiry:r.querySelector('.eExpiry').value, barcode:r.querySelector('.eBarcode').value.trim(),
     size:sz, img:prod.img||'', image:prod.img||'', createdAt:Date.now()
   });
 }
