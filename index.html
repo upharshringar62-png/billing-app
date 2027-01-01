@@ -268,8 +268,8 @@ if(p.stock!==undefined && p.stock!==null){
   let exp=p.expiry?'<br>📅 Exp: '+p.expiry.split('-').reverse().join('-'):'';
   let bg=s==0?'#e53935':s<=6?'#fb8c00':'#e8f5e9';
   let fg=s<=6?'white':'#2e7d32';
-  let txt=s==0?'❌ Khatam 0 pc':'📦 Stock: '+s+' pc';
-  card.insertAdjacentHTML('beforeend',
+  let txt='';
+ if(txt||exp) card.insertAdjacentHTML('beforeend',
   `<div style="background:${bg};color:${fg};font-size:11px;font-weight:bold;text-align:center;border-radius:6px;padding:3px;margin-top:4px;">${txt}${exp}</div>`);
 }
    if(p._vars && (p._vars.length>1 || p.size)){
@@ -282,8 +282,8 @@ if(p.stock!==undefined && p.stock!==null){
     let q=window.cart[v.id]||0;
     let has=(v.stock!==undefined && v.stock!==null);
     let s=has?Number(v.stock):0;
-    b.textContent=(v.size||'')+' ₹'+v.price+(q?' x'+q:'')+(has?' ('+s+'pc)':'');
-    b.style.cssText='flex:1;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:bold;border:2px solid '+(q?'#00c853':'#4338ff')+';background:'+(!has?'white':s==0?'#e53935':s<=6?'#fb8c00':'#e8f5e9')+';color:'+(has&&s<=6?'white':'#2e7d32');
+    b.textContent=(v.size||'')+' ₹'+v.price+(q?' x'+q:'');
+    b.style.cssText='flex:1;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:bold;border:2px solid #4338ff;background:#eef2ff;color:#222';
     b.onclick=(e)=>{e.stopPropagation(); incQty(v.id);};
     row.appendChild(b);
     if(q>0){
