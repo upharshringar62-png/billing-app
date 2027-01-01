@@ -1601,7 +1601,7 @@ window.firebaseUpdateProduct = async (p)=>{
         image: p.image||p.img||'',
 barcode: String(p.barcode||p.barCode||''),
 expiry: p.expiry||p.expiryDate||'',
-expiryDate: p.expiryDate||p.expiry||'',size: p.size||'
+expiryDate: p.expiryDate||p.expiry||'',size: p.size||''
       });
     }
   }catch(e){ console.error("firebaseUpdateProduct error",e); }
