@@ -249,7 +249,7 @@ function renderCategories(){
     if(selectedCat!=='all' && String(p.cat)!==String(selectedCat)) return false;
     if(searchText &&!p.name.toLowerCase().includes(searchText.toLowerCase())) return false;
     return true;
-  }).sort((a,b)=> String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()));
+  }).sort((a,b)=> String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()) || ((a.createdAt||parseFloat(a.id)||0)-(b.createdAt||parseFloat(b.id)||0)) );
   let _seen={}, grouped=[];
 filtered.forEach(p=>{
   let k=p.size ? (String(p.name).trim().toLowerCase()+'|'+p.cat) : p.id;
