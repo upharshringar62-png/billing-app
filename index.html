@@ -791,7 +791,9 @@ if(oldMain) oldMain.remove();
       +'<input class="ePrice" type="number" placeholder="Sale Price" value="'+(v.price||'')+'" style="'+inp+'">'
       +'<input class="eMrp" type="number" placeholder="MRP" value="'+(v.mrp||'')+'" style="'+inp+'">'
       +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" value="'+(v.barcode||'')+'" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
-      +'<input class="eStock" type="number" placeholder="Stock pc" value="'+(v.stock??'')+'" style="'+inp+'">';
+      +'<input class="eStock" type="number" placeholder="Stock pc" value="'+(v.stock??'')+'" style="'+inp+'">'
+   +'<input class="eExpiry" type="date" value="'+(v.expiry||'')+'" style="'+inp+'">';
+     
     box.appendChild(d);
   });
   let btn=document.createElement('button');
@@ -808,7 +810,8 @@ btn.onclick=function(){
     +'<input class="ePrice" type="number" placeholder="Sale Price *" style="'+inp+'">'
     +'<input class="eMrp" type="number" placeholder="MRP" style="'+inp+'">'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="'+bid+'" class="eBarcode" placeholder="Bar Code" style="'+inp+'"><button type="button" onclick="scanBarcode(\''+bid+'\')" style="font-size:26px;margin-top:6px">📷</button></div>'
-    +'<input class="eStock" type="number" placeholder="Stock pc" style="'+inp+'">';
+    +'<input class="eStock" type="number" placeholder="Stock pc" style="'+inp+'">'
+ +'<input class="eExpiry" type="date" value="'+(v.expiry||'')+'" style="'+inp+'">';
   box.insertBefore(d,btn);
 };
 box.appendChild(btn);
