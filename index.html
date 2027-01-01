@@ -1817,6 +1817,7 @@ window.addSizeRow=function(){
    +'<input class="exCost" type="number" placeholder="Is size ka Purchase Price" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">'
   +'<div style="display:flex;gap:8px;align-items:center"><input id="'+id+'" class="exBarcode" placeholder="Is size ka Bar Code" style="flex:1;height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none"><button onclick="scanBarcode(\''+id+'\')" style="width:44px;height:44px;font-size:26px">📷</button></div>'
   +'<input class="exStock" type="number" placeholder="Is size ka stock pc" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 14px;font-size:17px;outline:none">';
+ d.innerHTML+='<div style="font-weight:bold">Is size ki Expiry Date</div><input class="exExpiry" type="date" style="height:50px;border:1px solid #e6e6f0;border-radius:10px;padding:0 12px;width:100%">';
   document.getElementById('extraSizes').appendChild(d);
 };
 async function saveSingleFormProduct(){
@@ -1843,7 +1844,7 @@ for(let r of rows){
     id:(Date.now()+Math.random()).toString(), name:n, price:pr, mrp:pr,costprice:Number((r.querySelector('.exCost')||{}).value||0),
     cat:_currentCatForAdd, categoryId:_currentCatForAdd,
     stock:Number(r.querySelector('.exStock').value||0),
-    expiry:document.getElementById('addProdExpiry').value||'',
+    expiry:(r.querySelector('.exExpiry')||{}).value||document.getElementById('addProdExpiry').value||'',
     barcode:r.querySelector('.exBarcode').value.trim(), size:sz,
     img:finalImg||'', image:finalImg||'', createdAt:Date.now()
   });
