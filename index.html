@@ -297,7 +297,7 @@ if(p.stock!==undefined && p.stock!==null){
   });
   card.appendChild(wrap);
 }
-    card.onclick = () => { if(p._vars && p._vars.length>1) return; incQty(p.id); };
+    card.onclick = () => { incQty(p.id); };
     grid.appendChild(card);
   });
   const newCard = document.createElement('div');
