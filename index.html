@@ -780,7 +780,7 @@ if(oldMain) oldMain.remove();
   main.style.cssText='margin-top:12px';
   main.innerHTML='<b>Is size ki detail</b>'
     +'<input class="eSize" placeholder="Size jaise 100g" value="'+(prod.size||'')+'" style="'+inp+'">';
-  (document.getElementById('editMainWrap')||box).appendChild(main);
+  let _st=document.getElementById('editProductStock'); if(_st&&_st.parentElement) _st.parentElement.insertBefore(main,_st); else (document.getElementById('editMainWrap')||box).appendChild(main);
   vars.forEach(v=>{
     let bid='editBar'+String(v.id).replace(/[^a-zA-Z0-9]/g,'');
     let d=document.createElement('div');
