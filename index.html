@@ -275,7 +275,7 @@ if(p.stock!==undefined && p.stock!==null){
    if(p._vars && (p._vars.length>1 || p.size)){
   let wrap=document.createElement('div');
   wrap.style.cssText='display:flex;flex-direction:column;gap:4px;margin-top:5px';
-  p._vars.forEach(v=>{
+  p._vars.slice(1).forEach(v=>{
     let row=document.createElement('div');
     row.style.cssText='display:flex;gap:4px';
     let b=document.createElement('button');
